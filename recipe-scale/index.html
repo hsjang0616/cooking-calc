@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>레시피 인분 환산 계산기 | 요리 계산기</title>
+  <meta name="description" content="2인분 레시피를 3인분, 5인분으로! 원래 인분과 원하는 인분을 넣으면 재료 양을 큰술·작은술·컵 단위로 바로 바꿔드려요.">
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .servings { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .stepper { display: grid; grid-template-columns: 44px 1fr 44px; gap: 6px; align-items: center; }
+    .stepper input { text-align: center; padding: 10px 4px; }
+    .stepper .btn { min-height: 52px; padding: 0; font-size: 22px; }
+    .ratio { margin-top: 12px; text-align: center; font-size: 16px; color: var(--muted); }
+    .ratio b { color: var(--accent); font-size: 20px; }
+
+    .ing {
+      display: grid;
+      grid-template-columns: 1fr 1fr 48px;
+      grid-template-areas:
+        "name name del"
+        "amt  unit unit"
+        "res  res  res";
+      gap: 8px;
+      padding: 14px 0;
+      border-bottom: 1px dashed var(--line);
+    }
+    .ing:first-child { padding-top: 0; }
+    .ing .name { grid-area: name; }
+    .ing .amt  { grid-area: amt; }
+    .ing .unit-sel { grid-area: unit; }
+    .ing .del  { grid-area: del; min-height: 52px; padding: 0; font-size: 20px; }
+    .ing .res  { grid-area: res; background: var(--accent-soft); border-radius: 12px; padding: 8px 12px; }
+    .ing .res .result-main { font-size: 1.5rem; margin: 0; }
+    .ing .res .result-main.empty { color: var(--muted); font-size: 18px; font-weight: 400; }
+
+    .actions { display: grid; gap: 10px; margin-top: 14px; }
+
+    /* 공통 style.css에 없는 버튼·여러 줄 입력칸 (이 페이지 전용) */
+    .btn {
+      min-height: 48px;
+      padding: 10px 16px;
+      font: inherit;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .btn.solid { background: var(--accent); color: #fff; }
+    .btn.block { width: 100%; }
+    .btn.ghost { border-color: var(--line); color: var(--muted); }
+    textarea {
+      width: 100%;
+      min-height: 140px;
+      padding: 12px 14px;
+      font: inherit;
+      font-size: 17px;
+      color: var(--text);
+      background: var(--bg);
+      border: 2px solid var(--line);
+      border-radius: 12px;
+      resize: vertical;
+    }
+    textarea:focus { border-color: var(--accent); outline: none; }
+    .card h2 { font-size: 1.1rem; margin: 0 0 12px; }
+    details summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+    .paste-msg { font-size: 14px; color: var(--muted); margin-top: 8px; min-height: 1em; }
+    .tip { font-size: 14px; color: var(--muted); margin: 0; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="topbar">
+      <a class="back-link" href="【블로그 주소】">← 블로그 글로 돌아가기</a>
+      <a class="back-link" href="../">다른 계산기</a>
+    </div>
+
+    <h1>레시피 인분 환산 계산기</h1>
+    <p class="lead">인분과 재료를 넣으면 바뀐 양이 바로 나와요. 결과는 계량스푼·계량컵으로 잴 수 있게 맞춰 드려요.</p>
+
+    <section class="card">
+      <h2>몇 인분으로 바꿀까요?</h2>
+      <div class="servings">
+        <div>
+          <label class="field-title" for="from">레시피 인분</label>
+          <div class="stepper">
+            <button type="button" class="btn ghost" data-step="from" data-d="-1" aria-label="레시피 인분 1 줄이기">−</button>
+            <input type="text" id="from" inputmode="decimal" value="2" autocomplete="off">
+            <button type="button" class="btn ghost" data-step="from" data-d="1" aria-label="레시피 인분 1 늘리기">+</button>
+          </div>
+        </div>
+        <div>
+          <label class="field-title" for="to">만들 인분</label>
+          <div class="stepper">
+            <button type="button" class="btn ghost" data-step="to" data-d="-1" aria-label="만들 인분 1 줄이기">−</button>
+            <input type="text" id="to" inputmode="decimal" value="3" autocomplete="off">
+            <button type="button" class="btn ghost" data-step="to" data-d="1" aria-label="만들 인분 1 늘리기">+</button>
+          </div>
+        </div>
+      </div>
+      <p class="ratio" id="ratio">재료 양 <b>× 1.5배</b></p>
+    </section>
+
+    <section class="card">
+      <h2>재료</h2>
+      <div id="list"></div>
+      <div class="actions">
+        <button type="button" class="btn block" id="add">+ 재료 추가</button>
+        <button type="button" class="btn ghost block" id="clear">모두 지우기</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>레시피 재료를 통째로 붙여 넣기</summary>
+        <p class="tip">블로그 레시피의 재료 부분을 복사해서 붙여 넣으면 위 목록이 이걸로 바뀌어요. 한 줄에 재료 하나, 또는 쉼표로 구분해 주세요.</p>
+        <textarea id="paste" placeholder="돼지고기 300g&#10;간장 2큰술&#10;설탕 1/2큰술&#10;양파 1개&#10;후추 약간"></textarea>
+        <button type="button" class="btn solid block" id="paste-btn" style="margin-top:10px">목록으로 넣기</button>
+        <p class="paste-msg" id="paste-msg"></p>
+      </details>
+    </section>
+
+    <section class="card">
+      <p class="tip">💡 재료 양은 인분에 맞춰 늘어나지만, 조리 시간·불 세기·냄비 크기는 그대로 비례하지 않아요. 양념은 조금 덜 넣고 맛을 보며 맞추면 실패가 적어요.</p>
+    </section>
+
+    <section class="card basis">
+      <h2>계산 기준</h2>
+      <ul>
+        <li>쓴 식: 바뀐 양 = 원래 양 × (만들 인분 ÷ 레시피 인분)</li>
+        <li>1큰술 = 15ml = 3작은술, 1작은술 = 5ml (계량스푼 기준, 깎아서 잰 양)</li>
+        <li>1컵 = 200ml (한국 레시피에서 쓰는 계량컵. 미국 레시피의 1컵은 약 240ml라서 달라요), 종이컵 1컵 = 180ml</li>
+        <li>큰술·작은술 결과: 1작은술 이상은 ½작은술 단위, 1작은술 미만은 ¼작은술 단위로 반올림하고, 3작은술이 넘으면 큰술로 묶어 보여드려요</li>
+        <li>컵 결과: ¼컵 단위로 반올림해요. 45ml보다 적으면 컵 대신 큰술·작은술로 보여드려요</li>
+        <li>g·ml 결과: 10 미만은 0.5 단위, 100 미만은 1 단위, 100 이상은 5 단위로 반올림해요</li>
+        <li>개·쪽 같은 개수: 1 미만은 ¼ 단위, 1 이상은 ½ 단위로 반올림해요</li>
+        <li>출처: 15ml·5ml 계량스푼은 국제적으로 쓰는 미터법 기준, 1컵 200ml·종이컵 180ml는 한국 요리 레시피에서 널리 쓰는 기준이에요</li>
+      </ul>
+    </section>
+
+    <footer class="site-footer">
+      <a href="【블로그 주소】">블로그 글로 돌아가기</a> · <a href="../">다른 계산기 보기</a>
+    </footer>
+  </main>
+
+  <script>
+  // ===== 계산 로직 (순수 함수) =====
+  // 단위 정의
+  // - 큰술 15ml / 작은술 5ml: 미터법 계량스푼 기준 (국제 공통)
+  // - 컵 200ml: 한국 레시피 관행. 미국 customary cup 약 236.6ml, 미국 영양표시 cup 240ml
+  //   → 한국 공식 표준 문서(농촌진흥청 등)에서 200ml로 정한 원문은 확인 필요
+  // - 종이컵 180ml: 한국 레시피 관행 (자판기 종이컵 기준, 제품마다 약간 다를 수 있음)
+  var UNITS = {
+    g:      { label: 'g',      kind: 'metric' },
+    ml:     { label: 'ml',     kind: 'metric' },
+    tbsp:   { label: '큰술',    kind: 'spoon', tsp: 3 },
+    tsp:    { label: '작은술',  kind: 'spoon', tsp: 1 },
+    cup:    { label: '컵',      kind: 'cup', ml: 200, option: '컵 (200ml)' },
+    paper:  { label: '종이컵',  kind: 'cup', ml: 180, option: '종이컵 (180ml)' },
+    ea:     { label: '개',  kind: 'count' },
+    clove:  { label: '쪽',  kind: 'count' },
+    tol:    { label: '톨',  kind: 'count' },
+    al:     { label: '알',  kind: 'count' },
+    sheet:  { label: '장',  kind: 'count' },
+    stalk:  { label: '대',  kind: 'count' },
+    hand:   { label: '줌',  kind: 'count' },
+    pinch:  { label: '꼬집', kind: 'count' },
+    mari:   { label: '마리', kind: 'count' },
+    bag:    { label: '봉지', kind: 'count' },
+    bowl:   { label: '공기', kind: 'count' },
+    dash:   { label: '약간', kind: 'none' }
+  };
+
+  var FRAC_OUT = { '0': '', '0.25': '¼', '0.5': '½', '0.75': '¾' };
+  var FRAC_IN = { '¼': '1/4', '½': '1/2', '¾': '3/4', '⅓': '1/3', '⅔': '2/3' };
+
+  function roundTo(x, step) { return Math.round(x / step + 1e-9) * step; }
+  function trimNum(x) { return String(parseFloat(x.toFixed(2))); }
+  function withComma(x) { return Number(trimNum(x)).toLocaleString('ko-KR'); }
+
+  // 0.25 단위 값을 "1½" 같은 글자로
+  function fmtQuarter(x) {
+    var whole = Math.floor(x + 1e-9);
+    var f = String(Math.round((x - whole) * 4) / 4);
+    var fs = FRAC_OUT[f] || '';
+    if (whole === 0) return fs || '0';
+    return whole + fs;
+  }
+
+  // "1.5", "1/2", "1 1/2", "1½", "½" 를 숫자로
+  function parseAmount(raw) {
+    if (raw == null) return NaN;
+    var s = String(raw).trim().replace(/,/g, '');
+    s = s.replace(/[¼½¾⅓⅔]/g, function (m) { return ' ' + FRAC_IN[m]; }).trim();
+    if (s === '') return NaN;
+    if (/^\d*\.?\d+$/.test(s)) return parseFloat(s);
+    var m = s.match(/^(?:(\d*\.?\d+)\s+)?(\d+)\/(\d+)$/);
+    if (m) {
+      var d = Number(m[3]);
+      if (!d) return NaN;
+      return (m[1] ? parseFloat(m[1]) : 0) + Number(m[2]) / d;
+    }
+    return NaN;
+  }
+
+  // 작은술 개수 → 계량스푼으로 잴 수 있는 표현
+  function spoonText(t) {
+    if (t < 0.125) return '아주 약간 (¼작은술 미만)';
+    if (t < 1) return fmtQuarter(roundTo(t, 0.25)) + '작은술';
+    var r = roundTo(t, 0.5);
+    var big = Math.floor(r / 3 + 1e-9);
+    var rem = r - big * 3;
+    var parts = [];
+    if (big) parts.push(big + '큰술');
+    if (rem > 1e-9) parts.push(fmtQuarter(rem) + '작은술');
+    return parts.join(' + ');
+  }
+
+  function metricRound(x) {
+    if (x < 10) return roundTo(x, 0.5);
+    if (x < 100) return Math.round(x);
+    return roundTo(x, 5);
+  }
+
+  // 한 재료 환산 → { main: 크게 보여줄 값, raw: 반올림 전 값 }
+  function scaleOne(amountText, unitKey, ratio) {
+    var u = UNITS[unitKey] || UNITS.ea;
+    if (u.kind === 'none') return { main: '약간 (맛 보며 조절)', raw: '' };
+    var a = parseAmount(amountText);
+    if (!(a > 0) || !(ratio > 0)) return null;
+    var v = a * ratio;
+    var raw = '계산값 ' + trimNum(v) + u.label;
+
+    if (u.kind === 'spoon') {
+      var tsp = v * u.tsp;
+      return { main: spoonText(tsp), raw: raw + ' (' + trimNum(tsp * 5) + 'ml)' };
+    }
+    if (u.kind === 'cup') {
+      var ml = v * u.ml;
+      if (ml < 45) return { main: spoonText(ml / 5), raw: raw + ' (' + trimNum(ml) + 'ml) · 양이 적어 숟가락으로 바꿨어요' };
+      return { main: fmtQuarter(roundTo(v, 0.25)) + u.label, raw: raw + ' (약 ' + withComma(ml) + 'ml)' };
+    }
+    if (u.kind === 'metric') {
+      var m = metricRound(v);
+      var main = m === 0 ? '0.5' + u.label + ' 미만' : withComma(m) + u.label;
+      if (unitKey === 'g' && m >= 1000) main += ' (' + trimNum(m / 1000) + 'kg)';
+      if (unitKey === 'ml' && m >= 1000) main += ' (' + trimNum(m / 1000) + 'L)';
+      if (unitKey === 'ml' && v < 30) raw += ' · 숟가락으로는 ' + spoonText(v / 5);
+      return { main: main, raw: raw };
+    }
+    // count
+    var c = v < 1 ? roundTo(v, 0.25) : roundTo(v, 0.5);
+    if (c === 0) return { main: '¼' + u.label + ' 미만', raw: raw };
+    return { main: fmtQuarter(c) + u.label, raw: raw };
+  }
+
+  // 붙여 넣은 글 → [{name, amount, unit}]
+  var UNIT_ALIAS = [
+    [/^(큰술|큰스푼|T|Ts|TS|Tbsp|tbsp|TBSP)$/, 'tbsp'],
+    [/^(작은술|작은스푼|티스푼|t|ts|tsp|TSP)$/, 'tsp'],
+    [/^종이컵$/, 'paper'],
+    [/^(컵|C|cup|cups|Cup)$/, 'cup'],
+    [/^(g|G|그램)$/, 'g'],
+    [/^(kg|KG|Kg|킬로그램|킬로)$/, 'kg'],
+    [/^(ml|mL|ML|cc|CC|미리|밀리리터)$/, 'ml'],
+    [/^(l|L|리터)$/, 'l'],
+    [/^개$/, 'ea'], [/^쪽$/, 'clove'], [/^톨$/, 'tol'], [/^알$/, 'al'], [/^장$/, 'sheet'],
+    [/^대$/, 'stalk'], [/^줌$/, 'hand'], [/^꼬집$/, 'pinch'], [/^마리$/, 'mari'],
+    [/^봉지$/, 'bag'], [/^공기$/, 'bowl']
+  ];
+  var NUM_RE = '(\\d+\\s+\\d+\\/\\d+|\\d+\\/\\d+|\\d*\\.?\\d+[¼½¾⅓⅔]?|[¼½¾⅓⅔])';
+  var LINE_RE = new RegExp('^(.*?)\\s*' + NUM_RE + '\\s*([^\\d\\s]*)\\s*$');
+  var DASH_RE = /(약간|적당량|적당히|조금|취향껏|소량|기호에\s*따라)/;
+
+  function parseLine(line) {
+    var s = line.replace(/\([^)]*\)/g, ' ')
+                .replace(/^\s*(?:[-•·*▪◦]|\d+[.)])\s*/, '')
+                .replace(/[:：]/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+    if (!s) return null;
+    if (/^\[.*\]$/.test(s) || /^【.*】$/.test(s)) return null; // [양념] 같은 소제목
+    var m = s.match(LINE_RE);
+    if (m && m[1].trim()) {
+      var name = m[1].trim();
+      var amount = parseAmount(m[2]);
+      var unitText = m[3];
+      var key = 'ea';
+      for (var i = 0; i < UNIT_ALIAS.length; i++) {
+        if (UNIT_ALIAS[i][0].test(unitText)) { key = UNIT_ALIAS[i][1]; break; }
+      }
+      if (key === 'kg') { key = 'g'; amount *= 1000; }
+      if (key === 'l') { key = 'ml'; amount *= 1000; }
+      if (!unitText) key = 'ea';
+      else if (key === 'ea' && unitText !== '개') name += ' (' + unitText + ')';
+      return { name: name, amount: trimNum(amount), unit: key };
+    }
+    if (DASH_RE.test(s)) return { name: s.replace(DASH_RE, '').trim() || s, amount: '', unit: 'dash' };
+    return { name: s, amount: '', unit: 'dash' };
+  }
+
+  function parseRecipe(text) {
+    return String(text)
+      .split(/\n|,(?!\d{3})/)
+      .map(parseLine)
+      .filter(Boolean);
+  }
+  // ===== 계산 로직 끝 =====
+
+  // ===== 화면 =====
+  (function () {
+    var $from = document.getElementById('from');
+    var $to = document.getElementById('to');
+    var $ratio = document.getElementById('ratio');
+    var $list = document.getElementById('list');
+
+    var PLACEHOLDERS = [
+      { name: '예: 돼지고기', amount: '300', unit: 'g' },
+      { name: '예: 간장', amount: '2', unit: 'tbsp' },
+      { name: '예: 다진 마늘', amount: '1', unit: 'tsp' }
+    ];
+
+    var rows = [];
+    var nextId = 1;
+
+    function newRow(data) {
+      return { id: nextId++, name: data && data.name || '', amount: data && data.amount || '', unit: data && data.unit || 'tbsp' };
+    }
+
+    function getRatio() {
+      var a = parseAmount($from.value);
+      var b = parseAmount($to.value);
+      return (a > 0 && b > 0) ? b / a : NaN;
+    }
+
+    function unitOptions(selected) {
+      return Object.keys(UNITS).map(function (k) {
+        var u = UNITS[k];
+        return '<option value="' + k + '"' + (k === selected ? ' selected' : '') + '>' + (u.option || u.label) + '</option>';
+      }).join('');
+    }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; });
+    }
+
+    function render() {
+      $list.innerHTML = rows.map(function (r, i) {
+        var ph = PLACEHOLDERS[i] || { name: '재료 이름', amount: '양' };
+        return '<div class="ing" data-id="' + r.id + '">' +
+          '<input type="text" class="name" placeholder="' + esc(ph.name) + '" value="' + esc(r.name) + '" aria-label="재료 이름">' +
+          '<button type="button" class="btn ghost del" aria-label="이 재료 지우기">×</button>' +
+          '<input type="text" class="amt" inputmode="decimal" placeholder="' + esc(ph.amount) + '" value="' + esc(r.amount) + '" aria-label="원래 양" autocomplete="off">' +
+          '<select class="unit-sel" aria-label="단위">' + unitOptions(r.unit) + '</select>' +
+          '<div class="res"><div class="result-main"></div><div class="result-raw"></div></div>' +
+          '</div>';
+      }).join('');
+      updateAll();
+    }
+
+    function updateRow(el) {
+      var r = rows.find(function (x) { return String(x.id) === el.dataset.id; });
+      if (!r) return;
+      var out = scaleOne(r.amount, r.unit, getRatio());
+      var main = el.querySelector('.result-main');
+      var raw = el.querySelector('.result-raw');
+      el.querySelector('.amt').disabled = (r.unit === 'dash');
+      if (out) {
+        main.textContent = '→ ' + out.main;
+        main.classList.remove('empty');
+        raw.textContent = out.raw;
+      } else {
+        main.textContent = isNaN(getRatio()) ? '인분을 먼저 넣어 주세요' : '양을 넣으면 여기 나와요';
+        main.classList.add('empty');
+        raw.textContent = '';
+      }
+    }
+
+    function updateAll() {
+      var ratio = getRatio();
+      $ratio.innerHTML = isNaN(ratio) ? '인분을 0보다 큰 숫자로 넣어 주세요' : '재료 양 <b>× ' + trimNum(ratio) + '배</b>';
+      Array.prototype.forEach.call($list.querySelectorAll('.ing'), updateRow);
+    }
+
+    // 입력하면 바로 다시 계산
+    $from.addEventListener('input', updateAll);
+    $to.addEventListener('input', updateAll);
+
+    document.querySelectorAll('[data-step]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var input = document.getElementById(btn.dataset.step);
+        var v = parseAmount(input.value);
+        if (!(v > 0)) v = 0;
+        var next = Math.max(1, Math.round(v) + Number(btn.dataset.d));
+        input.value = next;
+        updateAll();
+      });
+    });
+
+    $list.addEventListener('input', function (e) {
+      var el = e.target.closest('.ing');
+      if (!el) return;
+      var r = rows.find(function (x) { return String(x.id) === el.dataset.id; });
+      if (e.target.classList.contains('name')) r.name = e.target.value;
+      if (e.target.classList.contains('amt')) r.amount = e.target.value;
+      if (e.target.classList.contains('unit-sel')) r.unit = e.target.value;
+      updateRow(el);
+    });
+    $list.addEventListener('change', function (e) {
+      if (!e.target.classList.contains('unit-sel')) return;
+      var el = e.target.closest('.ing');
+      var r = rows.find(function (x) { return String(x.id) === el.dataset.id; });
+      r.unit = e.target.value;
+      updateRow(el);
+    });
+    $list.addEventListener('click', function (e) {
+      if (!e.target.classList.contains('del')) return;
+      var id = e.target.closest('.ing').dataset.id;
+      rows = rows.filter(function (x) { return String(x.id) !== id; });
+      if (rows.length === 0) rows.push(newRow());
+      render();
+    });
+
+    document.getElementById('add').addEventListener('click', function () {
+      rows.push(newRow());
+      render();
+      var names = $list.querySelectorAll('.name');
+      names[names.length - 1].focus();
+    });
+
+    document.getElementById('clear').addEventListener('click', function () {
+      rows = [newRow({ unit: 'g' }), newRow({ unit: 'tbsp' }), newRow({ unit: 'tsp' })];
+      render();
+    });
+
+    document.getElementById('paste-btn').addEventListener('click', function () {
+      var parsed = parseRecipe(document.getElementById('paste').value);
+      var msg = document.getElementById('paste-msg');
+      if (!parsed.length) { msg.textContent = '재료를 찾지 못했어요. 한 줄에 "간장 2큰술"처럼 적어 주세요.'; return; }
+      rows = parsed.map(newRow);
+      render();
+      msg.textContent = '재료 ' + parsed.length + '개를 넣었어요. 단위가 맞는지 한 번 확인해 주세요.';
+    });
+
+    rows = [newRow({ unit: 'g' }), newRow({ unit: 'tbsp' }), newRow({ unit: 'tsp' })];
+    render();
+  })();
+  </script>
+</body>
+</html>
