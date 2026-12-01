@@ -1,0 +1,335 @@
+/* =========================================================
+   요리 계산기 공통 스타일
+   - 모든 페이지가 이 파일 하나만 씁니다.
+   - 루트 페이지: <link rel="stylesheet" href="style.css">
+   - 계산기 페이지(/폴더/index.html): <link rel="stylesheet" href="../style.css">
+   ========================================================= */
+
+:root {
+  --bg: #fffaf3;
+  --surface: #ffffff;
+  --text: #2b2520;
+  --muted: #776c62;
+  --line: #ecdfd0;
+  --accent: #d9622b;
+  --accent-soft: #fdeadf;
+  --radius: 16px;
+  --tap: 56px; /* 손가락으로 누르기 편한 최소 높이 */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1d1a17;
+    --surface: #272320;
+    --text: #f3ece4;
+    --muted: #b3a89c;
+    --line: #3a342e;
+    --accent: #f08a54;
+    --accent-soft: #3a2a20;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+    "Malgun Gothic", "Noto Sans KR", sans-serif;
+  font-size: 17px;
+  line-height: 1.6;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+a {
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.wrap {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 12px 16px 48px;
+}
+
+/* ---------- 상단: 블로그로 돌아가기 ---------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 4px;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 15px;
+}
+
+h1 {
+  font-size: 1.5rem;
+  line-height: 1.35;
+  margin: 8px 0 4px;
+}
+
+.lead {
+  color: var(--muted);
+  margin: 0 0 20px;
+}
+
+/* ---------- 첫 화면: 계산기 목록 ---------- */
+.calc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.calc-list a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 72px;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: inherit;
+  text-decoration: none;
+}
+
+.calc-list a:active {
+  transform: scale(0.99);
+}
+
+.calc-emoji {
+  flex: none;
+  font-size: 28px;
+  line-height: 1;
+}
+
+.calc-name {
+  display: block;
+  font-weight: 700;
+}
+
+.calc-desc {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.calc-list .coming-soon {
+  padding: 20px 16px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  color: var(--muted);
+  text-align: center;
+}
+
+/* ---------- 계산기 페이지: 입력 ---------- */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+  margin-bottom: 16px;
+}
+
+.field {
+  margin-bottom: 18px;
+}
+
+.field:last-child {
+  margin-bottom: 0;
+}
+
+.field > label,
+.field-title {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.input-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+input[type="text"],
+input[type="number"],
+select {
+  width: 100%;
+  min-height: var(--tap);
+  padding: 0 14px;
+  font: inherit;
+  font-size: 22px; /* 16px 이상이어야 iOS에서 확대되지 않아요 */
+  color: var(--text);
+  background: var(--bg);
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+select {
+  font-size: 18px;
+}
+
+input:focus,
+select:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.unit {
+  flex: none;
+  color: var(--muted);
+}
+
+.hint {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* 선택 버튼(라디오) — 단위·재료 고르기 */
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.choices label {
+  position: relative;
+}
+
+.choices input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.choices span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  font-weight: 600;
+}
+
+.choices input:checked + span {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.choices input:focus-visible + span {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- 계산기 페이지: 결과 ---------- */
+.result {
+  background: var(--accent-soft);
+  border-radius: var(--radius);
+  padding: 18px;
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+.result-label {
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.result-main {
+  font-size: 2.25rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--accent);
+  margin: 4px 0;
+}
+
+.result-raw {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* 결과가 여러 줄일 때 */
+.result-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+}
+
+.result-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.result-list li:last-child {
+  border-bottom: 0;
+}
+
+.result-list strong {
+  font-size: 1.35rem;
+  color: var(--accent);
+}
+
+/* ---------- 계산 기준 ---------- */
+.basis {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.basis h2 {
+  font-size: 1rem;
+  color: var(--text);
+  margin: 0 0 8px;
+}
+
+.basis ul {
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+/* ---------- 하단 ---------- */
+.site-footer {
+  margin-top: 32px;
+  font-size: 13px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.site-footer a {
+  color: var(--muted);
+}
