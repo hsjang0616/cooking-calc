@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>식재료 보관 기한 계산기 | 귤·딸기·사과·배·굴·유자청 | 요리 계산기</title>
+  <meta name="description" content="귤, 딸기, 사과, 배, 굴, 유자청을 실온·냉장·김치냉장고·냉동 중 어디에 두는지 고르면 언제까지 먹으면 좋은지 날짜로 바로 알려드려요. 기준 출처도 함께 보여드려요.">
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    /* 이 페이지 전용 — 결과까지 한 화면에 들어오도록 입력을 촘촘하게 */
+    [hidden] { display: none !important; }
+    h1 { font-size: 1.35rem; margin-top: 4px; }
+    .lead { margin-bottom: 12px; font-size: 15px; }
+    .form-card { padding: 14px; margin-bottom: 12px; }
+    .form-card .field { margin-bottom: 8px; }
+    .form-card .row2 .field { margin-bottom: 0; }
+    .form-card .field-title { font-size: 15px; margin-bottom: 4px; }
+    .choices.grid3, .choices.grid4 { display: grid; gap: 6px; }
+    .choices.grid3 { grid-template-columns: repeat(3, 1fr); }
+    .choices.grid4 { grid-template-columns: repeat(4, 1fr); }
+    .choices.grid3 span, .choices.grid4 span {
+      width: 100%; justify-content: center; min-height: 40px;
+      padding: 0 2px; font-size: 15px; text-align: center; line-height: 1.2;
+    }
+    .choices input:disabled + span { opacity: 0.4; }
+    .row2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 8px; align-items: end; }
+    .row2 .choices.grid3 { gap: 4px; }
+    .row2 .choices.grid3 span { font-size: 14px; }
+    input[type="date"] {
+      width: 100%; min-height: 40px; padding: 0 8px;
+      font: inherit; font-size: 16px; color: var(--text);
+      background: var(--bg); border: 2px solid var(--line); border-radius: 12px;
+    }
+    input[type="date"]:focus { border-color: var(--accent); outline: none; }
+
+    .result.storage { text-align: left; padding: 14px 16px; }
+    .res-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .result.storage .result-main { font-size: 2rem; margin: 2px 0; }
+    .result.storage .result-main.muted { color: var(--muted); font-size: 1.4rem; }
+    .until { font-size: 1.1rem; font-weight: 700; margin: 0; }
+    .result.storage .result-raw { margin-top: 2px; }
+    .badge {
+      display: inline-block; font-size: 13px; font-weight: 700;
+      padding: 2px 10px; border-radius: 999px;
+      background: #fff1c2; color: #7a5200;
+    }
+    .res-rows { list-style: none; margin: 10px 0 0; padding: 0; font-size: 15px; line-height: 1.5; }
+    .res-rows li { display: grid; grid-template-columns: 3.4em 1fr; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); }
+    .res-rows b { color: var(--muted); font-weight: 600; }
+    .res-rows .warn { color: #b3261e; font-weight: 600; }
+    .res-rows small { color: var(--muted); }
+    .check-note { font-size: 13px; color: #7a5200; margin: 6px 0 0; }
+    .basis table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    .basis th, .basis td { border-bottom: 1px solid var(--line); padding: 4px 2px; text-align: left; vertical-align: top; }
+    .basis details summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; color: var(--text); }
+    @media (prefers-color-scheme: dark) {
+      .badge { background: #4a3a10; color: #ffd98a; }
+      .check-note { color: #ffd98a; }
+      .res-rows .warn { color: #ff8a80; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="topbar">
+      <a class="back-link" href="【블로그 주소】">← 블로그 글로 돌아가기</a>
+      <a class="back-link" href="../">다른 계산기</a>
+    </div>
+
+    <h1>식재료 보관 기한 계산기</h1>
+    <p class="lead">고르면 바로 “언제까지” 날짜가 나와요.</p>
+
+    <section class="card form-card">
+      <div class="field">
+        <span class="field-title" id="t-item">품목</span>
+        <div class="choices grid3" id="item" role="radiogroup" aria-labelledby="t-item"></div>
+      </div>
+      <div class="field">
+        <span class="field-title" id="t-method">보관 방법</span>
+        <div class="choices grid4" id="method" role="radiogroup" aria-labelledby="t-method"></div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <span class="field-title" id="t-state">상태</span>
+          <div class="choices grid3" id="state" role="radiogroup" aria-labelledby="t-state"></div>
+        </div>
+        <div class="field">
+          <label class="field-title" for="date" id="date-label">구입일</label>
+          <input type="date" id="date">
+        </div>
+      </div>
+      <p class="hint" id="state-hint" hidden></p>
+    </section>
+
+    <section class="result storage" aria-live="polite">
+      <div class="res-head">
+        <span class="result-label">먹기 좋은 기간</span>
+        <span class="badge" id="r-badge" hidden>확인 필요</span>
+      </div>
+      <div class="result-main" id="r-days"></div>
+      <p class="until" id="r-until"></p>
+      <div class="result-raw" id="r-raw"></div>
+      <ul class="res-rows">
+        <li><b>온도</b><span id="r-temp"></span></li>
+        <li><b>보관 팁</b><span id="r-tips"></span></li>
+        <li id="r-warn-row"><b>주의</b><span class="warn" id="r-warn"></span></li>
+      </ul>
+      <div id="r-checks"></div>
+    </section>
+
+    <section class="card basis">
+      <h2>계산 기준</h2>
+      <ul>
+        <li>쓴 식: 먹기 좋은 날짜 = 기준일(구입일·만든 날짜) + 품목·보관 방법·상태별 기준 일수 (최소~최대)</li>
+        <li>씻었으면: 통째 범위의 짧은 쪽 일수만 써요. 출처 자료는 대부분 씻지 않은 상태 기준이라 <b>확인 필요</b>로 표시해요.</li>
+        <li>손질했으면(껍질 깎음·자름): 출처 자료에 손질한 과일의 냉장·실온 기간이 없어 날짜를 내지 않아요. 냉동은 통째 범위의 짧은 쪽을 써요. 굴은 ‘깐 굴’ 값을 따로 써요.</li>
+        <li>일수 환산: 1주 = 7일, 1개월 = 30일. 원자료 표기는 결과 아래 작은 글씨로 보여드려요.</li>
+        <li>김치냉장고: 기간 자료를 찾지 못해 냉장 값을 쓰고 <b>확인 필요</b>로 표시해요. 온도는 농촌진흥청 품목별 적정 저장 온도를 따라요.</li>
+        <li>포장에 소비기한·유통기한이 적혀 있으면 그 날짜가 먼저예요. 냄새·곰팡이·물러짐이 보이면 날짜와 상관없이 먹지 마세요.</li>
+      </ul>
+      <h2 style="margin-top:14px">지금 품목의 출처</h2>
+      <ul id="item-sources"></ul>
+      <details>
+        <summary>전체 품목 기준표 보기</summary>
+        <table>
+          <thead><tr><th>품목·상태</th><th>실온</th><th>냉장</th><th>김치냉장고</th><th>냉동</th></tr></thead>
+          <tbody id="all-table"></tbody>
+        </table>
+        <p class="hint">— 는 권장하지 않음, ? 는 자료 없음, * 는 확인 필요</p>
+      </details>
+    </section>
+
+    <footer class="site-footer">
+      <p>계산 결과는 참고용이에요. 보관 환경과 식재료 상태에 따라 달라질 수 있어요.</p>
+      <a href="【블로그 주소】">블로그 글로 돌아가기</a> · <a href="../">다른 계산기 보기</a>
+    </footer>
+  </main>
+
+  <script>
+  // ===== 계산 로직 (순수 함수) =====
+
+  // 출처 목록. 기간 값은 아래 ITEMS 의 src 로 연결돼요.
+  var SOURCES = {
+    fk: 'USDA FoodKeeper 데이터 (미국 농무부 식품안전검사청, FSIS)',
+    fsgov: 'FoodSafety.gov 「Cold Food Storage Chart」 (미국 보건복지부·농무부)',
+    rdaTemp: '농촌진흥청 웹진 「추석 대표 과일 종류별 적정 보관 온도」 (2022년 9월)',
+    rdaHome: '농촌진흥청 추석 과일·채소 가정 보관 요령 (2025년 9월 보도)',
+    rdaStraw: '농촌진흥청 국립원예특작과학원 「똑똑한 과일, 채소 보관법」 (2023년 9월, 언론 인용으로 확인)',
+    rdaYuja: '농촌진흥청 웹진 「향기로운 비타민의 보고 유자」 (2022년 11월)',
+    kfc: '식품의약품안전처 식품공전 보존 및 유통기준 (생식용 굴)',
+    mfds: '식품의약품안전처 「안전하게 굴 먹는 법」 카드뉴스 (2024년 11월)',
+    illinois: 'University of Illinois Extension 「Small Fruits: Handling & Care」',
+    wadoh: 'Washington State Department of Health 「Shellfish Handling, Storing, and Cooking」'
+  };
+
+  // 결과 카드에 붙이는 짧은 출처 이름
+  var SHORT = {
+    fk: 'USDA FoodKeeper', fsgov: 'FoodSafety.gov', rdaTemp: '농촌진흥청', rdaHome: '농촌진흥청',
+    rdaStraw: '농촌진흥청', rdaYuja: '농촌진흥청', kfc: '식품공전', mfds: '식약처',
+    illinois: '일리노이대 Extension', wadoh: '미 워싱턴주 보건부'
+  };
+
+  var METHODS = [
+    { key: 'room', label: '실온' },
+    { key: 'fridge', label: '냉장' },
+    { key: 'kimchi', label: '김치냉장고' },
+    { key: 'freezer', label: '냉동' }
+  ];
+  var STATES = [
+    { key: 'whole', label: '통째' },
+    { key: 'cut', label: '손질함' },
+    { key: 'washed', label: '씻음' }
+  ];
+
+  // 온도 기본값 (품목별로 덮어써요)
+  var TEMP_DEFAULT = {
+    room: { t: '직사광선 없는 서늘한 곳', check: '가정 실온의 구체적인 온도 기준은 확인 필요' },
+    fridge: { t: '4℃ 이하', src: 'fsgov' },
+    kimchi: { t: '0~4℃', check: '김치냉장고 품목별 온도 기준은 확인 필요' },
+    freezer: { t: '-18℃ 이하', src: 'fsgov' }
+  };
+
+  var KIMCHI_CHECK = '김치냉장고 전용 기간 자료가 없어 냉장 값을 썼어요';
+
+  // 기간 데이터
+  //   d: [최소일, 최대일]  raw: 원자료 표기  src: 출처 키  check: 확인 필요 사유
+  //   no: 권장하지 않는 이유 (기간 없음)
+  //   d: null → 출처 있는 기간 값 없음
+  var ITEMS = {
+    gyul: {
+      name: '귤', emoji: '🍊', dateLabel: '구입일',
+      whole: {
+        // FoodKeeper "Citrus fruit (lemon, lime, orange, grapefruit, tangerines, clementines)"
+        //   Pantry 10 days / Refrigerator 10–21 days / Freeze: Not Recommended
+        room: { d: [10, 10], raw: '10일 (Citrus fruit, 실온)', src: 'fk' },
+        fridge: { d: [10, 21], raw: '10~21일 (Citrus fruit, 냉장)', src: 'fk' },
+        kimchi: { d: [10, 21], raw: '냉장 값 10~21일', src: 'fk', check: KIMCHI_CHECK },
+        freezer: { no: 'FoodKeeper가 귤(감귤류) 냉동을 권장하지 않아요', raw: 'Freeze: Not Recommended', src: 'fk' }
+      },
+      temp: {
+        // 농촌진흥청: 감귤 저장온도 3~5℃, 상대습도 85% (어는점 -1.1℃)
+        kimchi: { t: '3~5℃로 맞추기 (감귤 적정 저장 온도)', src: 'rdaTemp' }
+      },
+      tips: [
+        { t: '곰팡이 핀 귤은 바로 골라내고, 서로 눌리지 않게 펼쳐 두세요.', check: '식약처 감귤 보관 안내 원문은 확인 필요' }
+      ],
+      warn: { t: '사과와 따로 두세요. 감귤은 에틸렌 민감도가 ‘중간’이에요.', src: 'rdaTemp' }
+    },
+
+    strawberry: {
+      name: '딸기', emoji: '🍓', dateLabel: '구입일',
+      whole: {
+        // 일리노이대 Extension: 실온에 몇 시간 넘게 두지 말 것 / 씻지 않고 냉장 2~3일
+        room: { no: '실온에 몇 시간 넘게 두지 않는 게 좋아요', raw: 'not more than a few hours', src: 'illinois' },
+        // FoodKeeper "Strawberries": Refrigerator 2–3 days, Freeze 8–12 months
+        fridge: { d: [2, 3], raw: '2~3일 (Strawberries, 냉장)', src: 'fk' },
+        kimchi: { d: [2, 3], raw: '냉장 값 2~3일', src: 'fk', check: KIMCHI_CHECK },
+        freezer: { d: [240, 360], raw: '8~12개월 (Strawberries, 냉동)', src: 'fk' }
+      },
+      temp: {
+        // 농촌진흥청 2023 보도자료: 딸기 0~4℃ — 언론 보도로만 확인
+        kimchi: { t: '0~4℃ (딸기 저장 온도)', src: 'rdaStraw' }
+      },
+      tips: [
+        { t: '씻지 말고 냉장하고, 먹기 직전에 씻으세요.', src: 'illinois' }
+      ],
+      warn: { t: '사과와 같은 칸은 피하는 편이 좋아요.', check: '딸기와 사과를 같이 두는 영향은 출처 확인 필요' }
+    },
+
+    apple: {
+      name: '사과', emoji: '🍎', dateLabel: '구입일',
+      whole: {
+        // FoodKeeper "Apples": Pantry 3 weeks / Refrigerator 4–6 weeks / Freeze 8 months
+        room: { d: [21, 21], raw: '3주 (Apples, 실온)', src: 'fk' },
+        fridge: { d: [28, 42], raw: '4~6주 (Apples, 냉장)', src: 'fk' },
+        kimchi: { d: [28, 42], raw: '냉장 값 4~6주', src: 'fk', check: KIMCHI_CHECK },
+        freezer: { d: [240, 240], raw: '8개월 (Apples, 냉동)', src: 'fk' }
+      },
+      temp: {
+        // 농촌진흥청: 사과 저장온도 0℃, 상대습도 90~95% / 0℃ 전후 김치냉장고 보관 알맞음
+        kimchi: { t: '0℃ 전후 (사과 적정 저장 온도)', src: 'rdaTemp' }
+      },
+      tips: [
+        { t: '저온에 강해 0℃ 전후 김치냉장고에 두기 알맞아요.', src: 'rdaHome' }
+      ],
+      warn: { t: '다른 과일·채소와 꼭 따로 담으세요. 사과는 에틸렌을 아주 많이 내요.', src: 'rdaHome' }
+    },
+
+    pear: {
+      name: '배', emoji: '🍐', dateLabel: '구입일',
+      whole: {
+        room: { d: null, check: '배의 실온 보관 기간은 출처 있는 값을 찾지 못했어요' },
+        // FoodKeeper "Peaches, nectarines, plums, pears, sapote": Refrigerator 3–5 days, Freeze 2 months
+        //   → 서양배·복숭아와 묶인 값. 동양배(신고 등)는 저온 저장성이 훨씬 좋아 그대로 맞는지 확인 필요
+        fridge: { d: [3, 5], raw: '3~5일 (Peaches, nectarines, plums, pears)', src: 'fk', check: '서양배·복숭아와 묶인 값이라 동양배(신고 등)는 더 오래갈 수 있어요' },
+        kimchi: { d: [3, 5], raw: '냉장 값 3~5일', src: 'fk', check: KIMCHI_CHECK + '. 서양배 기준 값이에요' },
+        freezer: { d: [60, 60], raw: '2개월 (Peaches, nectarines, plums, pears)', src: 'fk', check: '서양배·복숭아와 묶인 값이에요' }
+      },
+      temp: {
+        // 농촌진흥청: 배 저장온도 0℃, 상대습도 90~95%
+        kimchi: { t: '0℃ 전후 (배 적정 저장 온도)', src: 'rdaTemp' }
+      },
+      tips: [
+        { t: '저온에 강해 0℃ 전후 김치냉장고 보관이 알맞아요.', src: 'rdaHome' }
+      ],
+      warn: { t: '사과와 같은 봉지·칸에 두지 마세요.', src: 'rdaHome' }
+    },
+
+    oyster: {
+      name: '굴', emoji: '🦪', dateLabel: '구입일',
+      stateHint: '통째 = 껍데기째(석화), 손질함 = 깐 굴(봉지굴)',
+      washedFrom: 'cut', // 씻은 굴은 깐 굴 값의 짧은 쪽
+      whole: {
+        // 식품공전: 생식용 굴은 냉장 또는 냉동으로 보존·유통
+        room: { no: '굴은 냉장이나 냉동으로 보관해야 해요', raw: '보존 기준: 냉장 또는 냉동', src: 'kfc' },
+        // FoodSafety.gov: Live Clams, Mussels, Oysters, and Scallops — 5–10 Days / Freezer: Not recommended
+        fridge: { d: [5, 10], raw: '5~10일 (Live oysters, 냉장)', src: 'fsgov' },
+        kimchi: { d: [5, 10], raw: '냉장 값 5~10일', src: 'fsgov', check: KIMCHI_CHECK },
+        freezer: { no: '껍데기째 냉동은 권장하지 않아요', raw: 'Freezer: Not recommended', src: 'fsgov' }
+      },
+      cut: {
+        room: { no: '굴은 냉장이나 냉동으로 보관해야 해요', raw: '보존 기준: 냉장 또는 냉동', src: 'kfc' },
+        // FoodSafety.gov: Shucked Clams, Mussels, Oysters, and Scallops — 3–10 Days / 3–4 Months
+        fridge: { d: [3, 10], raw: '3~10일 (Shucked oysters, 냉장)', src: 'fsgov' },
+        kimchi: { d: [3, 10], raw: '냉장 값 3~10일', src: 'fsgov', check: KIMCHI_CHECK },
+        freezer: { d: [90, 120], raw: '3~4개월 (Shucked oysters, 냉동)', src: 'fsgov' }
+      },
+      temp: {
+        // 식품공전 생식용 굴 보존 온도: 냉장 0~10℃ 또는 냉동 -18℃ 이하. 가정은 4℃ 이하 권장(FoodSafety.gov)
+        fridge: { t: '4℃ 이하, 안쪽 칸', src: 'fsgov' }
+      },
+      tips: [
+        // WA DOH: 껍데기째 굴은 열린 용기 + 젖은 천, 물에 담가 보관하지 말 것
+        { t: '껍데기째는 물에 담그지 말고 젖은 행주를 덮어 냉장해요.', src: 'wadoh' },
+        // 식약처: '가열조리용'·'익혀먹는' 표시 굴은 중심온도 85℃ 이상 1분 이상 가열
+        { t: '‘가열조리용’ 굴은 속까지 85℃로 1분 넘게 익혀요.', src: 'mfds' }
+      ],
+      // 식품공전: 생식용 굴은 덮개 있는 용기로 포장해 보존
+      warn: { t: '다른 식품과 닿지 않게 덮개 있는 용기에 따로 담아요.', src: 'kfc' }
+    },
+
+    yuja: {
+      name: '유자청', emoji: '🍯', dateLabel: '만든 날짜',
+      single: true,
+      stateHint: '유자청은 병에 담근 상태 하나로 계산해요',
+      whole: {
+        // FoodKeeper "Jams, jellies, and preserves": 실온 6–18개월은 개봉 전 시판 제품 값 → 집에서 담근 청엔 쓰지 않음
+        room: { d: null, check: '집에서 담근 유자청의 실온 기간은 출처 있는 값을 찾지 못했어요' },
+        // FoodKeeper 같은 항목 Refrigerate after opening 6–12 months → 시판 잼 개봉 후 기준
+        fridge: { d: [180, 360], raw: '6~12개월 (Jams, jellies, and preserves, 개봉 후 냉장)', src: 'fk', check: '시판 잼 개봉 후 기준이에요. 집에서 담근 청은 설탕 비율에 따라 달라요' },
+        kimchi: { d: [180, 360], raw: '냉장 값 6~12개월', src: 'fk', check: KIMCHI_CHECK + '. 시판 잼 기준이에요' },
+        freezer: { d: null, check: '유자청 냉동 기간은 출처 있는 값을 찾지 못했어요' }
+      },
+      temp: {},
+      tips: [
+        { t: '덜어낼 때는 물기 없는 깨끗한 숟가락을 쓰고, 거품·곰팡이가 보이면 먹지 마세요.', check: '유자청 전용 공식 보관 안내는 확인 필요' }
+      ],
+      warn: null
+    }
+  };
+
+  var ITEM_ORDER = ['gyul', 'strawberry', 'apple', 'pear', 'oyster', 'yuja'];
+  var WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+
+  // "2026-12-03" → 로컬 자정 Date (new Date("2026-12-03")는 UTC로 읽혀서 쓰지 않아요)
+  function parseDate(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ''));
+    if (!m) return null;
+    var d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    return isNaN(d) ? null : d;
+  }
+  function toInputValue(d) {
+    function p(n) { return (n < 10 ? '0' : '') + n; }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+  function addDays(d, n) {
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  }
+  function fmtDate(d, baseYear) {
+    var s = (d.getMonth() + 1) + '월 ' + d.getDate() + '일(' + WEEK[d.getDay()] + ')';
+    return d.getFullYear() !== baseYear ? d.getFullYear() + '년 ' + s : s;
+  }
+  function fmtDays(a, b) {
+    return a === b ? a + '일' : a + '~' + b + '일';
+  }
+
+  // 상태에 맞는 기간 데이터 고르기
+  function pickEntry(item, method, state) {
+    if (item.single || state === 'whole') return item.whole[method];
+    if (state === 'cut') {
+      if (item.cut) return item.cut[method];
+      var w = item.whole[method];
+      if (method === 'freezer' && w && w.d) {
+        return { d: [w.d[0], w.d[0]], raw: w.raw + ' → 짧은 쪽', src: w.src,
+                 check: '손질한 상태의 냉동 값은 통째 값의 짧은 쪽을 썼어요' };
+      }
+      if (w && w.no) return w;
+      return { d: null, check: '손질한 ' + item.name + '의 이 보관 방법 기간은 출처 있는 값을 찾지 못했어요' };
+    }
+    // washed: 기준 표(보통 통째, 굴은 깐 굴)의 짧은 쪽
+    var basis = (item.washedFrom && item[item.washedFrom]) || item.whole;
+    var e = basis[method];
+    if (!e || !e.d) return e;
+    var reason = '출처 값은 씻지 않은 상태 기준이라 짧은 쪽 일수만 썼어요';
+    return { d: [e.d[0], e.d[0]], raw: e.raw + ' → 짧은 쪽', src: e.src,
+             check: e.check ? e.check + ' / ' + reason : reason };
+  }
+
+  // 메인 계산
+  function compute(itemKey, method, state, base) {
+    var item = ITEMS[itemKey];
+    var e = pickEntry(item, method, state);
+    var temp = item.temp[method] || TEMP_DEFAULT[method];
+    var out = {
+      item: item, entry: e, temp: temp,
+      tips: item.tips, warn: item.warn,
+      checks: [], sources: {}
+    };
+    if (e.check) out.checks.push(e.check);
+    if (temp.check) out.checks.push(temp.check);
+    item.tips.forEach(function (t) { if (t.check) out.checks.push(t.check); });
+    if (item.warn && item.warn.check) out.checks.push(item.warn.check);
+
+    if (e.no) {
+      out.kind = 'no';
+    } else if (!e.d) {
+      out.kind = 'none';
+    } else {
+      out.kind = 'range';
+      out.min = e.d[0];
+      out.max = e.d[1];
+      out.from = addDays(base, e.d[0]);
+      out.to = addDays(base, e.d[1]);
+      out.daysText = fmtDays(e.d[0], e.d[1]);
+      out.untilText = out.min === out.max
+        ? fmtDate(out.from, base.getFullYear()) + '까지'
+        : fmtDate(out.from, base.getFullYear()) + ' ~ ' + fmtDate(out.to, base.getFullYear()) + '까지';
+    }
+    return out;
+  }
+
+  // 한 품목에 쓰인 출처 키 모으기
+  function itemSourceKeys(item) {
+    var keys = {};
+    ['whole', 'cut'].forEach(function (s) {
+      if (!item[s]) return;
+      METHODS.forEach(function (m) { var e = item[s][m.key]; if (e && e.src) keys[e.src] = 1; });
+    });
+    Object.keys(item.temp).forEach(function (m) { if (item.temp[m].src) keys[item.temp[m].src] = 1; });
+    item.tips.forEach(function (t) { if (t.src) keys[t.src] = 1; });
+    if (item.warn && item.warn.src) keys[item.warn.src] = 1;
+    keys.fsgov = 1; // 냉장 4℃ / 냉동 -18℃ 기본 온도
+    return Object.keys(keys);
+  }
+
+  // 기준표 한 칸 글자
+  function cellText(e) {
+    if (!e) return '?';
+    if (e.no) return '—';
+    if (!e.d) return '?';
+    return fmtDays(e.d[0], e.d[1]) + (e.check ? '*' : '');
+  }
+  // ===== 계산 로직 끝 =====
+
+  // ===== 화면 =====
+  (function () {
+    var $ = function (id) { return document.getElementById(id); };
+    var params = new URLSearchParams(location.search);
+    var state = {
+      item: ITEMS[params.get('item')] ? params.get('item') : 'gyul',
+      method: METHODS.some(function (m) { return m.key === params.get('method'); }) ? params.get('method') : 'fridge',
+      state: STATES.some(function (s) { return s.key === params.get('state'); }) ? params.get('state') : 'whole'
+    };
+
+    function chips(container, name, list, current) {
+      container.innerHTML = list.map(function (o) {
+        return '<label><input type="radio" name="' + name + '" value="' + o.key + '"' +
+          (o.key === current ? ' checked' : '') + '><span>' + o.label + '</span></label>';
+      }).join('');
+    }
+
+    chips($('item'), 'item', ITEM_ORDER.map(function (k) {
+      return { key: k, label: ITEMS[k].emoji + ' ' + ITEMS[k].name };
+    }), state.item);
+    chips($('method'), 'method', METHODS, state.method);
+    chips($('state'), 'state', STATES, state.state);
+
+    var initDate = parseDate(params.get('date')) || new Date();
+    $('date').value = toInputValue(initDate);
+
+    function srcLabel(key) { return SHORT[key] || ''; }
+
+    function render() {
+      var item = ITEMS[state.item];
+      // 상태 선택: 유자청은 하나뿐
+      var single = !!item.single;
+      Array.prototype.forEach.call($('state').querySelectorAll('input'), function (inp) {
+        inp.disabled = single;
+        if (single) inp.checked = inp.value === 'whole';
+        else inp.checked = inp.value === state.state;
+      });
+      $('state-hint').textContent = item.stateHint || '';
+      $('state-hint').hidden = !item.stateHint;
+      $('date-label').textContent = item.dateLabel;
+
+      var base = parseDate($('date').value);
+      if (!base) { base = new Date(); base = new Date(base.getFullYear(), base.getMonth(), base.getDate()); }
+
+      var r = compute(state.item, state.method, single ? 'whole' : state.state, base);
+      var e = r.entry;
+
+      var $days = $('r-days');
+      $days.classList.toggle('muted', r.kind !== 'range');
+      if (r.kind === 'range') {
+        $days.textContent = r.daysText;
+        $('r-until').textContent = r.untilText;
+      } else if (r.kind === 'no') {
+        $days.textContent = '권장하지 않아요';
+        $('r-until').textContent = e.no;
+      } else {
+        $days.textContent = '기간 자료 없음';
+        $('r-until').textContent = '출처 있는 값만 날짜로 보여드려요';
+      }
+      var raw = [];
+      if (e.raw) raw.push('원자료: ' + e.raw);
+      if (e.src) raw.push(srcLabel(e.src));
+      $('r-raw').textContent = raw.join(' · ');
+
+      $('r-temp').innerHTML = r.temp.t + (r.temp.src ? ' <small>· ' + srcLabel(r.temp.src) + '</small>' : '');
+      $('r-tips').innerHTML = r.tips.map(function (t) {
+        return t.t + (t.src ? ' <small>· ' + srcLabel(t.src) + '</small>' : '');
+      }).join('<br>');
+      if (r.warn) {
+        $('r-warn-row').hidden = false;
+        $('r-warn').innerHTML = r.warn.t + (r.warn.src ? ' <small>· ' + srcLabel(r.warn.src) + '</small>' : '');
+      } else {
+        $('r-warn-row').hidden = true;
+      }
+
+      // 배지는 기간·온도 값이 확인 필요일 때만. 팁·주의 문구의 확인 필요는 아래 작은 글씨로만.
+      $('r-badge').hidden = !(e.check || r.temp.check);
+      $('r-checks').innerHTML = r.checks.map(function (c) {
+        return '<p class="check-note">확인 필요: ' + c + '</p>';
+      }).join('');
+
+      $('item-sources').innerHTML = itemSourceKeys(item).map(function (k) {
+        return '<li>' + SOURCES[k] + '</li>';
+      }).join('');
+    }
+
+    function renderTable() {
+      var rows = [];
+      ITEM_ORDER.forEach(function (k) {
+        var it = ITEMS[k];
+        var states = it.single ? [{ key: 'whole', label: '병' }] : STATES;
+        states.forEach(function (s) {
+          rows.push('<tr><td>' + it.name + ' ' + s.label + '</td>' + METHODS.map(function (m) {
+            return '<td>' + cellText(pickEntry(it, m.key, s.key)) + '</td>';
+          }).join('') + '</tr>');
+        });
+      });
+      $('all-table').innerHTML = rows.join('');
+    }
+
+    document.querySelector('main').addEventListener('change', function (ev) {
+      var t = ev.target;
+      if (t.name === 'item') state.item = t.value;
+      if (t.name === 'method') state.method = t.value;
+      if (t.name === 'state') state.state = t.value;
+      render();
+    });
+    $('date').addEventListener('input', render);
+
+    renderTable();
+    render();
+  })();
+  </script>
+</body>
+</html>
