@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>케이크 틀 계산기 | 케이크 1호·2호·3호 지름·인원, 틀 바꿀 때 반죽 배율 | 요리 계산기</title>
+  <meta name="description" content="케이크 미니·1호·2호·3호의 지름과 몇 인분인지, 인원에 맞는 호수를 바로 알려드려요. 원형틀을 사각틀이나 다른 크기로 바꿀 때 반죽 배율과 달걀 개수도 계산해요.">
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    /* 이 페이지 전용 */
+    [hidden] { display: none !important; }
+    h1 { font-size: 1.35rem; margin-top: 4px; }
+    .lead { margin-bottom: 12px; font-size: 15px; }
+    .form-card { padding: 14px; margin-bottom: 12px; }
+    .form-card .field { margin-bottom: 10px; }
+    .form-card .field:last-child { margin-bottom: 0; }
+    .form-card .field-title { font-size: 15px; margin-bottom: 4px; }
+    .choices.grid2, .choices.grid3, .choices.grid4 { display: grid; gap: 6px; }
+    .choices.grid2 { grid-template-columns: repeat(2, 1fr); }
+    .choices.grid3 { grid-template-columns: repeat(3, 1fr); }
+    .choices.grid4 { grid-template-columns: repeat(4, 1fr); }
+    .choices.grid2 span, .choices.grid3 span, .choices.grid4 span {
+      width: 100%; justify-content: center; min-height: 44px;
+      padding: 0 2px; font-size: 15px; text-align: center; line-height: 1.2;
+    }
+    .choices input:disabled + span { opacity: 0.45; }
+    #toShape label:last-child { grid-column: 1 / -1; }
+    .choices small { display: block; font-size: 11px; font-weight: 600; }
+    .modes { margin-bottom: 12px; }
+    .modes span { flex-direction: column; min-height: 52px; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .stepper { display: grid; grid-template-columns: 48px 1fr 48px; gap: 4px; align-items: center; }
+    .stepper input { text-align: center; padding: 0 4px; min-height: 48px; }
+    .btn {
+      min-height: 48px; padding: 0 12px; font: inherit; font-weight: 600;
+      color: var(--accent); background: var(--surface);
+      border: 2px solid var(--accent); border-radius: 12px; cursor: pointer;
+    }
+    .btn.ghost { border-color: var(--line); color: var(--muted); }
+    .stepper .btn { padding: 0; font-size: 22px; }
+    .form-card input[type="text"] { min-height: 48px; font-size: 20px; }
+    .input-row .unit { font-size: 15px; }
+    .or { text-align: center; color: var(--muted); font-size: 14px; margin: 2px 0 8px; }
+    .sub-title { font-weight: 700; margin: 0 0 6px; }
+    .divider { border: 0; border-top: 1px solid var(--line); margin: 12px 0; }
+    details.more summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; font-size: 15px; }
+    .notice {
+      background: #fff1c2; color: #7a5200; border-radius: 12px;
+      padding: 10px 14px; margin: 0 0 12px; font-size: 15px; font-weight: 600;
+    }
+
+    .result.cake { text-align: left; padding: 14px 16px; }
+    .res-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .result.cake .result-main { font-size: 2.1rem; margin: 2px 0; }
+    .result.cake .result-main.muted { color: var(--muted); font-size: 1.4rem; }
+    .result.cake .result-main .sep { color: var(--muted); font-weight: 400; margin: 0 6px; }
+    .badge {
+      display: inline-block; font-size: 13px; font-weight: 700;
+      padding: 2px 10px; border-radius: 999px; background: #fff1c2; color: #7a5200;
+    }
+    .res-rows { list-style: none; margin: 10px 0 0; padding: 0; font-size: 15px; line-height: 1.5; }
+    .res-rows li { display: grid; grid-template-columns: 4.6em 1fr; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); }
+    .res-rows b { color: var(--muted); font-weight: 600; }
+    .res-rows strong { color: var(--accent); font-size: 1.1rem; }
+    .res-rows small { color: var(--muted); }
+    .res-rows .note { display: block; font-size: 14px; color: #7a5200; }
+    .tip { font-size: 14px; margin: 10px 0 0; color: var(--text); }
+    .check-note { font-size: 13px; color: #7a5200; margin: 6px 0 0; }
+    .copy-row { display: flex; gap: 8px; align-items: center; margin-top: 12px; }
+    .copy-row .btn { flex: none; }
+    .copy-msg { font-size: 14px; color: var(--muted); }
+    .basis table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    .basis th, .basis td { border-bottom: 1px solid var(--line); padding: 4px 2px; text-align: left; vertical-align: top; }
+    .basis li { margin-bottom: 4px; }
+    @media (prefers-color-scheme: dark) {
+      .badge, .notice { background: #4a3a10; color: #ffd98a; }
+      .check-note, .res-rows .note { color: #ffd98a; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="topbar">
+      <a class="back-link" href="【블로그 주소】">← 블로그 글로 돌아가기</a>
+      <a class="back-link" href="../">다른 계산기</a>
+    </div>
+
+    <h1>케이크 틀 계산기</h1>
+    <p class="lead">케이크 호수별 지름과 인원, 틀을 바꿀 때 반죽 배율을 바로 알려드려요.</p>
+
+    <div class="choices grid4 modes" id="mode" role="radiogroup" aria-label="계산 종류"></div>
+    <p class="notice" id="soon" hidden>준비 중인 기능이에요. 지금은 호수·인원 계산을 보여드려요.</p>
+
+    <!-- ① 호수·인원 -->
+    <section class="card form-card" id="form-ho">
+      <div class="field">
+        <span class="field-title" id="t-ho">케이크 호수</span>
+        <div class="choices grid4" id="ho" role="radiogroup" aria-labelledby="t-ho"></div>
+      </div>
+      <p class="or">또는</p>
+      <div class="field">
+        <label class="field-title" for="people">먹을 인원</label>
+        <div class="stepper">
+          <button type="button" class="btn ghost" data-step="-1" aria-label="1명 줄이기">−</button>
+          <input type="text" id="people" inputmode="numeric" autocomplete="off" placeholder="예: 6">
+          <button type="button" class="btn ghost" data-step="1" aria-label="1명 늘리기">+</button>
+        </div>
+        <p class="hint">인원을 넣으면 맞는 호수를 추천해요. 마지막에 바꾼 쪽으로 계산해요.</p>
+      </div>
+    </section>
+
+    <!-- ② 틀 바꾸기 -->
+    <section class="card form-card" id="form-pan" hidden>
+      <p class="sub-title">원래 레시피 틀</p>
+      <div class="field">
+        <div class="choices grid3" id="fromShape" role="radiogroup" aria-label="원래 틀 모양"></div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label class="field-title" for="from-a" id="from-a-label">지름</label>
+          <div class="input-row"><input type="text" id="from-a" inputmode="decimal" autocomplete="off"><span class="unit">cm</span></div>
+        </div>
+        <div class="field" id="from-b-field">
+          <label class="field-title" for="from-b">세로</label>
+          <div class="input-row"><input type="text" id="from-b" inputmode="decimal" autocomplete="off"><span class="unit">cm</span></div>
+        </div>
+      </div>
+
+      <hr class="divider">
+      <p class="sub-title">새로 쓸 틀</p>
+      <div class="field">
+        <div class="choices grid3" id="toShape" role="radiogroup" aria-label="새 틀 모양"></div>
+      </div>
+      <div class="row2" id="to-inputs">
+        <div class="field">
+          <label class="field-title" for="to-a" id="to-a-label">지름</label>
+          <div class="input-row"><input type="text" id="to-a" inputmode="decimal" autocomplete="off"><span class="unit">cm</span></div>
+        </div>
+        <div class="field" id="to-b-field">
+          <label class="field-title" for="to-b">세로</label>
+          <div class="input-row"><input type="text" id="to-b" inputmode="decimal" autocomplete="off"><span class="unit">cm</span></div>
+        </div>
+      </div>
+
+      <hr class="divider">
+      <div class="field">
+        <label class="field-title" for="eggs">원래 레시피 달걀 (선택)</label>
+        <div class="input-row"><input type="text" id="eggs" inputmode="numeric" autocomplete="off" placeholder="예: 3"><span class="unit">개</span></div>
+      </div>
+      <details class="more" id="more-h">
+        <summary>틀 높이도 넣기 (선택)</summary>
+        <div class="row2">
+          <div class="field">
+            <label class="field-title" for="h1">원래 틀 높이</label>
+            <div class="input-row"><input type="text" id="h1" inputmode="decimal" autocomplete="off" placeholder="예: 7"><span class="unit">cm</span></div>
+          </div>
+          <div class="field">
+            <label class="field-title" for="h2">새 틀 높이</label>
+            <div class="input-row"><input type="text" id="h2" inputmode="decimal" autocomplete="off" placeholder="예: 7"><span class="unit">cm</span></div>
+          </div>
+        </div>
+        <p class="hint">둘 다 넣으면 넓이 대신 부피로 배율을 계산해요.</p>
+      </details>
+    </section>
+
+    <!-- 결과 -->
+    <section class="result cake" aria-live="polite">
+      <div class="res-head">
+        <span class="result-label" id="r-label"></span>
+        <span class="badge" id="r-badge" hidden>확인 필요 값 있음</span>
+      </div>
+      <div class="result-main" id="r-main"></div>
+      <div class="result-raw" id="r-raw"></div>
+      <ul class="res-rows" id="r-rows"></ul>
+      <p class="tip" id="r-tip"></p>
+      <div id="r-checks"></div>
+      <div class="copy-row">
+        <button type="button" class="btn" id="copy">이 결과 주소 복사</button>
+        <span class="copy-msg" id="copy-msg" role="status"></span>
+      </div>
+    </section>
+
+    <section class="card basis">
+      <h2>계산 기준</h2>
+      <ul>
+        <li>원형 넓이 = π × (지름 ÷ 2)² / 사각 넓이 = 가로 × 세로 (정사각은 한 변²)</li>
+        <li>반죽 배율 = 새 틀 넓이 ÷ 원래 틀 넓이 (높이가 같다고 볼 때). 높이를 둘 다 넣으면 새 틀 부피 ÷ 원래 틀 부피</li>
+        <li>같은 양이 들어가는 정사각 한 변 = √(원래 틀 넓이) — 원형이면 약 0.886 × 지름</li>
+        <li>같은 치수면 정사각틀이 원형틀보다 4/π ≈ 1.27배 들어가요</li>
+        <li>달걀 = 원래 개수 × 배율 → 반올림한 개수와 [내림~올림] 범위</li>
+        <li>호수 → 1호 대비 양 = (그 호수 지름 ÷ 15)². 대표 지름 12·15·18·21cm로 계산해요.</li>
+        <li>인원 → 호수: 인원 범위의 가장 큰 수가 입력한 인원 이상인 가장 작은 호수</li>
+        <li>배율은 소수 둘째 자리까지 반올림해 크게, 반올림 전 값은 작게 보여드려요.</li>
+      </ul>
+      <h2 style="margin-top:14px">호수별 기준 값</h2>
+      <table>
+        <thead><tr><th>호수</th><th>지름</th><th>인원</th><th>1호 대비</th></tr></thead>
+        <tbody id="ho-table"></tbody>
+      </table>
+      <p class="hint">* 는 확인 필요 값이에요. 인원은 가게마다 달라요(국내 자료 1곳 + 일본 자료).</p>
+      <h2 style="margin-top:14px">출처</h2>
+      <ul id="all-sources"></ul>
+    </section>
+
+    <footer class="site-footer">
+      <p>계산 결과는 참고용이에요. 케이크 가게와 틀 제조사마다 치수가 조금씩 달라요.</p>
+      <a href="【블로그 주소】">블로그 글로 돌아가기</a> · <a href="../">다른 계산기 보기</a>
+    </footer>
+  </main>
+
+  <script>
+  // ===== 계산 로직 (순수 함수) =====
+
+  // 출처 목록. 값마다 src(출처 키)와 check(확인 필요 사유)를 달아요.
+  var SOURCES = {
+    shopKr: { name: '국내 케이크 가게 주문 안내 (호수별 지름·인원 표기)', short: '국내 가게 안내' },
+    macaroni: { name: 'macaroni (macaro-ni.jp) 케이크 号 사이즈 안내: 1号 ≈ 3cm, 4号 12cm 2~4인, 5号 15cm 4~6인, 6号 18cm 6~8인, 7号 21cm 8~10인', short: 'macaroni(일본)' },
+    geometry: { name: '원·사각형 넓이 공식 (계산값, 출처 불필요)', short: '넓이 계산' }
+  };
+
+  var PEOPLE_CHECK = '가게마다 다름, 국내 자료 1곳 + 일본 자료';
+
+  // 호수 기준 데이터
+  //   d: 대표 지름(cm, 계산용)  dRange: 가게 표기 범위  people: [최소, 최대]
+  var HO = {
+    mini: { label: '미니', d: 12, dRange: [12, 13], people: [1, 3], src: ['shopKr', 'macaroni'], check: PEOPLE_CHECK },
+    '1': { label: '1호', d: 15, dRange: [15, 16], people: [3, 5], src: ['shopKr', 'macaroni'], check: PEOPLE_CHECK },
+    '2': { label: '2호', d: 18, dRange: [18, 19], people: [6, 8], src: ['shopKr', 'macaroni'], check: PEOPLE_CHECK },
+    // 국내 가게 8~11명, 일본 macaroni 7号(21cm) 8~10명 → 좁은 쪽 8~10명
+    '3': { label: '3호', d: 21, dRange: [21, 22], people: [8, 10], src: ['shopKr', 'macaroni'], check: PEOPLE_CHECK + ' (국내 가게 8~11명, 일본 7号 8~10명)' }
+  };
+  var HO_ORDER = ['mini', '1', '2', '3'];
+  var HO_BASE = 15; // 1호 지름
+
+  // 3단계·4단계용 값 — 출처 있는 값을 찾기 전까지 숫자를 두지 않아요.
+  var MUFFIN = {
+    // 머핀컵 채우는 비율 (후보: 제과 교재·틀 제조사의 "2/3~3/4 채우기" 안내)
+    fill: { d: null, check: '머핀컵 채우는 비율의 출처 있는 값을 찾지 못했어요' },
+    // 원래 틀에 붓는 반죽 높이
+    batterHeight: { d: null, check: '틀에 붓는 반죽 높이의 출처 있는 값을 찾지 못했어요' }
+  };
+  var AIR = {
+    // 오븐 → 에어프라이어 감온 [min, max] ℃ (후보: 제조사 사용설명서)
+    tempDown: { d: null, check: '에어프라이어 감온 값은 제조사 설명서 출처를 찾지 못했어요' },
+    // 시간 단축률 [min, max]
+    timeCut: { d: null, check: '에어프라이어 시간 단축률은 제조사 설명서 출처를 찾지 못했어요' }
+  };
+
+  var MODES = [
+    { key: 'ho', label: '🎂 호수·인원', ready: true },
+    { key: 'pan', label: '🔄 틀 바꾸기', ready: true },
+    { key: 'muffin', label: '🧁 머핀 개수', ready: MUFFIN.fill.d !== null && MUFFIN.batterHeight.d !== null },
+    { key: 'air', label: '🔥 에어프라이어', ready: AIR.tempDown.d !== null && AIR.timeCut.d !== null }
+  ];
+  var PEOPLE_MAX = 99;
+
+  function r2(x) { return Math.round(x * 100) / 100; }
+  function fix2(x) { return r2(x).toFixed(2); }
+  function fmtNum(x) { return String(Math.round(x * 100) / 100); }
+  function fmtRange(a, b) { return a === b ? String(a) : a + '~' + b; }
+
+  // 숫자 읽기: 소수점은 "." 하나만
+  function parseNum(s, min, max) {
+    s = String(s == null ? '' : s).trim();
+    if (!/^\d+(\.\d+)?$/.test(s)) return null;
+    var v = Number(s);
+    return v >= min && v <= max ? v : null;
+  }
+  function parseInt1(s, min, max) {
+    s = String(s == null ? '' : s).trim();
+    if (!/^\d+$/.test(s)) return null;
+    var v = Number(s);
+    return v >= min && v <= max ? v : null;
+  }
+
+  // ---- 호수·인원 ----
+  function hoRatio(key) { return Math.pow(HO[key].d / HO_BASE, 2); }
+
+  function hoInfo(key) {
+    var h = HO[key];
+    return { key: key, ho: h, ratio: hoRatio(key), ratioText: fix2(hoRatio(key)) };
+  }
+
+  // 인원 → 호수 추천
+  function recommend(n) {
+    var i, k;
+    for (i = 0; i < HO_ORDER.length; i++) {
+      k = HO_ORDER[i];
+      if (HO[k].people[1] >= n) {
+        var roomy = null;
+        if (HO[k].people[1] === n && i + 1 < HO_ORDER.length) roomy = HO_ORDER[i + 1];
+        return { key: k, roomy: roomy };
+      }
+    }
+    // 호수 하나로는 부족 → 두 개 조합 (가장 적은 양), 두 개로도 안 되면 3호 여러 개
+    var best = null;
+    for (i = 0; i < HO_ORDER.length; i++) {
+      for (var j = i; j < HO_ORDER.length; j++) {
+        var a = HO_ORDER[i], b = HO_ORDER[j];
+        var maxP = HO[a].people[1] + HO[b].people[1];
+        var amount = hoRatio(a) + hoRatio(b);
+        if (maxP >= n && (!best || amount < best.amount)) best = { keys: [b, a], amount: amount };
+      }
+    }
+    if (best) return { key: null, combo: best.keys };
+    var last = HO_ORDER[HO_ORDER.length - 1];
+    return { key: null, many: { key: last, count: Math.ceil(n / HO[last].people[1]) } };
+  }
+
+  // ---- 틀 바꾸기 ----
+  // 틀 문자열: round-18 / square-15 / square-20x15 / (새 틀만) square
+  function parsePan(s, allowAuto) {
+    s = String(s || '');
+    if (allowAuto && s === 'square') return { shape: 'auto' };
+    var m = /^(round|square)-(\d+(?:\.\d+)?)(?:x(\d+(?:\.\d+)?))?$/.exec(s);
+    if (!m) return null;
+    var a = parseNum(m[2], 1, 60);
+    if (a === null) return null;
+    if (m[1] === 'round') {
+      if (m[3] !== undefined) return null;
+      return { shape: 'round', a: a };
+    }
+    if (m[3] === undefined) return { shape: 'square', a: a };
+    var b = parseNum(m[3], 1, 60);
+    if (b === null) return null;
+    return a === b ? { shape: 'square', a: a } : { shape: 'rect', a: a, b: b };
+  }
+  function panToString(p) {
+    if (p.shape === 'auto') return 'square';
+    if (p.shape === 'round') return 'round-' + fmtNum(p.a);
+    if (p.shape === 'square') return 'square-' + fmtNum(p.a);
+    return 'square-' + fmtNum(p.a) + 'x' + fmtNum(p.b);
+  }
+  function panArea(p) {
+    if (p.shape === 'round') return Math.PI * Math.pow(p.a / 2, 2);
+    if (p.shape === 'square') return p.a * p.a;
+    return p.a * p.b;
+  }
+  function panLabel(p) {
+    if (p.shape === 'round') return '원형 ' + fmtNum(p.a) + 'cm';
+    if (p.shape === 'square') return '정사각 ' + fmtNum(p.a) + 'cm';
+    return '사각 ' + fmtNum(p.a) + '×' + fmtNum(p.b) + 'cm';
+  }
+
+  function eggsFor(eggs, ratio) {
+    var est = eggs * ratio;
+    var lo = Math.max(1, Math.floor(est));
+    var hi = Math.max(1, Math.ceil(est));
+    var round = Math.max(1, Math.round(est));
+    return { est: est, round: round, lo: lo, hi: hi };
+  }
+
+  // from, to: parsePan 결과 / h1, h2: 높이(cm) 또는 null / eggs: 개수 또는 null
+  function computePan(from, to, h1, h2, eggs) {
+    var useVol = h1 !== null && h2 !== null;
+    var a1 = panArea(from);
+    var out = { from: from, to: to, area1: a1, useVol: useVol };
+    if (to.shape === 'auto') {
+      // 같은 양이 들어가는 정사각 한 변. 높이가 있으면 부피를 맞춰요.
+      var target = useVol ? a1 * h1 / h2 : a1;
+      out.side = Math.sqrt(target);
+      out.area2 = target;
+      out.ratio = useVol ? (target * h2) / (a1 * h1) : 1;
+    } else {
+      out.area2 = panArea(to);
+      out.ratio = useVol ? (out.area2 * h2) / (a1 * h1) : out.area2 / a1;
+    }
+    out.ratioText = fix2(out.ratio);
+    if (eggs !== null) out.eggs = eggsFor(eggs, out.ratio);
+    return out;
+  }
+
+  // ---- URL ----
+  var DEF = { mode: 'ho', ho: '1', from: 'round-15', to: 'round-18' };
+
+  function readParams(search) {
+    var p = new URLSearchParams(search);
+    var modeRaw = p.get('mode');
+    var known = MODES.filter(function (m) { return m.key === modeRaw; })[0];
+    var st = {
+      mode: known && known.ready ? known.key : DEF.mode,
+      soon: !!(known && !known.ready),
+      ho: HO[p.get('ho')] ? p.get('ho') : DEF.ho,
+      people: parseInt1(p.get('people'), 1, PEOPLE_MAX),
+      from: parsePan(p.get('from'), false) || parsePan(DEF.from, false),
+      to: parsePan(p.get('to'), true) || parsePan(DEF.to, true),
+      h1: parseNum(p.get('h1'), 1, 30),
+      h2: parseNum(p.get('h2'), 1, 30),
+      eggs: parseInt1(p.get('eggs'), 1, 20)
+    };
+    if (st.h1 === null || st.h2 === null) { st.h1 = null; st.h2 = null; }
+    st.by = st.people !== null ? 'people' : 'ho';
+    return st;
+  }
+
+  function toQuery(st) {
+    if (st.mode === 'pan') {
+      var q = 'mode=pan&from=' + panToString(st.from) + '&to=' + panToString(st.to);
+      if (st.h1 !== null && st.h2 !== null) q += '&h1=' + fmtNum(st.h1) + '&h2=' + fmtNum(st.h2);
+      if (st.eggs !== null) q += '&eggs=' + st.eggs;
+      return '?' + q;
+    }
+    if (st.by === 'people' && st.people !== null) return '?mode=ho&people=' + st.people;
+    return '?mode=ho&ho=' + st.ho;
+  }
+  // ===== 계산 로직 끝 =====
+
+  // ===== 화면 =====
+  (function () {
+    var $ = function (id) { return document.getElementById(id); };
+    var st = readParams(location.search);
+
+    function chips(container, name, list, current) {
+      container.innerHTML = list.map(function (o) {
+        return '<label><input type="radio" name="' + name + '" value="' + o.key + '"' +
+          (o.key === current ? ' checked' : '') + (o.disabled ? ' disabled' : '') +
+          '><span>' + o.label + '</span></label>';
+      }).join('');
+    }
+    function setChecked(name, value) {
+      Array.prototype.forEach.call(document.querySelectorAll('input[name="' + name + '"]'), function (inp) {
+        inp.checked = inp.value === value;
+      });
+    }
+    function srcShort(keys) {
+      return (keys || []).map(function (k) { return SOURCES[k].short; }).join(', ');
+    }
+    function tag(entry) {
+      var s = srcShort(entry.src);
+      return (entry.check ? '*' : '') + (s ? ' <small>· ' + s + '</small>' : '');
+    }
+    function row(label, html) { return '<li><b>' + label + '</b><span>' + html + '</span></li>'; }
+
+    chips($('mode'), 'mode', MODES.map(function (m) {
+      return { key: m.key, label: m.label + (m.ready ? '' : '<small>준비 중</small>'), disabled: !m.ready };
+    }), st.mode);
+    chips($('ho'), 'ho', HO_ORDER.map(function (k) { return { key: k, label: HO[k].label }; }),
+      st.by === 'ho' ? st.ho : '');
+    chips($('fromShape'), 'fromShape', [
+      { key: 'round', label: '원형' }, { key: 'square', label: '정사각' }, { key: 'rect', label: '직사각' }
+    ], st.from.shape);
+    chips($('toShape'), 'toShape', [
+      { key: 'round', label: '원형' }, { key: 'square', label: '정사각' },
+      { key: 'rect', label: '직사각' }, { key: 'auto', label: '같은 양 정사각 찾기' }
+    ], st.to.shape);
+
+    // 입력칸 초기값
+    $('people').value = st.people !== null ? st.people : '';
+    function fillPan(prefix, p) {
+      $(prefix + '-a').value = p.a != null ? fmtNum(p.a) : '';
+      $(prefix + '-b').value = p.b != null ? fmtNum(p.b) : '';
+    }
+    fillPan('from', st.from);
+    if (st.to.shape !== 'auto') fillPan('to', st.to);
+    $('h1').value = st.h1 !== null ? fmtNum(st.h1) : '';
+    $('h2').value = st.h2 !== null ? fmtNum(st.h2) : '';
+    if (st.h1 !== null) $('more-h').open = true;
+    $('eggs').value = st.eggs !== null ? st.eggs : '';
+    $('soon').hidden = !st.soon;
+
+    // 틀 입력칸 → 상태
+    function readPan(prefix, shape) {
+      if (shape === 'auto') return { shape: 'auto' };
+      var a = parseNum($(prefix + '-a').value, 1, 60);
+      if (a === null) return null;
+      if (shape === 'round') return { shape: 'round', a: a };
+      if (shape === 'square') return { shape: 'square', a: a };
+      var b = parseNum($(prefix + '-b').value, 1, 60);
+      if (b === null) return null;
+      return a === b ? { shape: 'square', a: a } : { shape: 'rect', a: a, b: b };
+    }
+    var shapes = { from: st.from.shape, to: st.to.shape };
+    function syncPanLabels() {
+      ['from', 'to'].forEach(function (p) {
+        var s = shapes[p];
+        $(p + '-a-label').textContent = s === 'round' ? '지름' : (s === 'square' ? '한 변' : '가로');
+        $(p + '-b-field').hidden = s !== 'rect';
+      });
+      $('to-inputs').hidden = shapes.to === 'auto';
+    }
+
+    function renderHo() {
+      var rows = [], checks = [], key, rec = null;
+      $('r-label').textContent = st.by === 'people' ? st.people + '명에게 맞는 호수' : '케이크 크기';
+      if (st.by === 'people') {
+        rec = recommend(st.people);
+        key = rec.key;
+        setChecked('ho', key || '');
+      } else {
+        key = st.ho;
+      }
+
+      if (key) {
+        var info = hoInfo(key), h = info.ho;
+        $('r-main').classList.remove('muted');
+        $('r-main').innerHTML = (st.by === 'people' ? h.label + '<span class="sep">·</span>' : '') +
+          '약 ' + h.d + 'cm<span class="sep">·</span>' + fmtRange(h.people[0], h.people[1]) + '명';
+        $('r-raw').innerHTML = '가게 표기 ' + fmtRange(h.dRange[0], h.dRange[1]) + 'cm · 가게마다 1cm 안팎 다를 수 있어요';
+        if (st.by === 'people') {
+          var r = '<strong>' + h.label + '</strong> 추천';
+          if (rec.roomy) r += '<span class="note">넉넉히 드시려면 ' + HO[rec.roomy].label + '</span>';
+          rows.push(row('추천 호수', r));
+        }
+        rows.push(row('1호 대비 양', '<strong>1호의 약 ' + info.ratioText + '배</strong>' +
+          '<br><small>(' + h.d + ' ÷ ' + HO_BASE + ')² = ' + info.ratio.toFixed(4).replace(/0+$/, '').replace(/\.$/, '') + '</small>'));
+        rows.push(row('인원', fmtRange(h.people[0], h.people[1]) + '명' + tag(h)));
+        checks.push(h.label + ' 인원: ' + h.check);
+      } else {
+        $('r-main').classList.add('muted');
+        if (rec.combo) {
+          $('r-main').textContent = '호수 하나로는 부족해요, 두 개로 나눠 보세요';
+          var a = HO[rec.combo[0]], b = HO[rec.combo[1]];
+          rows.push(row('추천', '<strong>' + a.label + ' + ' + b.label + '</strong><br><small>' +
+            fmtRange(a.people[0] + b.people[0], a.people[1] + b.people[1]) + '명 · 1호의 약 ' + fix2(hoRatio(rec.combo[0]) + hoRatio(rec.combo[1])) + '배</small>'));
+        } else {
+          $('r-main').textContent = '호수 하나로는 부족해요, 여러 개로 나눠 보세요';
+          var m = HO[rec.many.key];
+          rows.push(row('추천', '<strong>' + m.label + ' ' + rec.many.count + '개</strong><br><small>' +
+            fmtRange(m.people[0] * rec.many.count, m.people[1] * rec.many.count) + '명</small>'));
+        }
+        $('r-raw').textContent = '가장 큰 3호가 ' + fmtRange(HO['3'].people[0], HO['3'].people[1]) + '명이에요';
+        checks.push('호수별 인원: ' + PEOPLE_CHECK);
+      }
+      $('r-rows').innerHTML = rows.join('');
+      $('r-tip').textContent = '일본 가게의 ‘号’는 1号가 약 3cm라 5号가 한국 1호(15cm)와 같아요.';
+      return checks;
+    }
+
+    function renderPan() {
+      var from = readPan('from', shapes.from);
+      var to = readPan('to', shapes.to);
+      var h1 = parseNum($('h1').value, 1, 30), h2 = parseNum($('h2').value, 1, 30);
+      if (h1 === null || h2 === null) { h1 = null; h2 = null; }
+      var eggs = parseInt1($('eggs').value, 1, 20);
+      $('r-tip').textContent = '굽는 시간은 배율만큼 늘지 않아요. 젓가락으로 찔러 보고 확인해 주세요.';
+
+      if (!from || !to) {
+        $('r-label').textContent = '반죽 배율';
+        $('r-main').classList.add('muted');
+        $('r-main').textContent = '틀 치수를 넣어 주세요';
+        $('r-raw').textContent = '1~60cm, 소수점은 . 으로 (예: 15.5)';
+        $('r-rows').innerHTML = '';
+        return { checks: [], valid: false };
+      }
+      st.from = from; st.to = to; st.h1 = h1; st.h2 = h2; st.eggs = eggs;
+      var r = computePan(from, to, h1, h2, eggs);
+      var rows = [];
+      $('r-main').classList.remove('muted');
+
+      if (to.shape === 'auto') {
+        $('r-label').textContent = '같은 양이 들어가는 정사각틀';
+        $('r-main').textContent = '한 변 약 ' + r.side.toFixed(1) + 'cm';
+        $('r-raw').textContent = '√' + (r.useVol ? '(넓이 × 원래 높이 ÷ 새 높이)' : '(원래 틀 넓이)') + ' = ' + r.side.toFixed(3) + 'cm · 반죽은 그대로(×1.00)';
+      } else {
+        $('r-label').textContent = '반죽 배율';
+        $('r-main').textContent = '×' + r.ratioText;
+        $('r-raw').textContent = '반올림 전 ×' + r.ratio.toFixed(4) + (r.useVol ? ' · 부피비로 계산했어요' : ' · 높이가 같다고 보고 넓이로 계산했어요');
+      }
+
+      rows.push(row('원래 틀', panLabel(from) + '<br><small>윗면 ' + Math.round(r.area1) + 'cm² (' + r.area1.toFixed(1) + ')' +
+        (r.useVol ? ' · 높이 ' + fmtNum(h1) + 'cm, 부피 ' + Math.round(r.area1 * h1) + 'cm³' : '') + '</small>'));
+      var toLabel = to.shape === 'auto' ? '정사각 ' + r.side.toFixed(1) + 'cm' : panLabel(to);
+      rows.push(row('새 틀', toLabel + '<br><small>윗면 ' + Math.round(r.area2) + 'cm² (' + r.area2.toFixed(1) + ')' +
+        (r.useVol ? ' · 높이 ' + fmtNum(h2) + 'cm, 부피 ' + Math.round(r.area2 * h2) + 'cm³' : '') + '</small>'));
+      if (r.eggs) {
+        var e = r.eggs;
+        rows.push(row('달걀', '<strong>' + eggs + '개 → 약 ' + e.round + '개</strong>' +
+          (e.lo !== e.hi ? ' (' + e.lo + '~' + e.hi + '개)' : '') +
+          '<br><small>계산값 ' + e.est.toFixed(2) + '개 = ' + eggs + ' × ' + r.ratio.toFixed(4) + '</small>'));
+      }
+      if (r.useVol) rows.push(row('계산 방식', '두 틀의 높이를 넣어서 <strong>부피비</strong>로 계산했어요'));
+      $('r-rows').innerHTML = rows.join('');
+      return { checks: [], valid: true };
+    }
+
+    function render() {
+      $('form-ho').hidden = st.mode !== 'ho';
+      $('form-pan').hidden = st.mode !== 'pan';
+      var checks, valid = true;
+      if (st.mode === 'pan') {
+        var p = renderPan();
+        checks = p.checks; valid = p.valid;
+      } else {
+        checks = renderHo();
+      }
+      $('r-badge').hidden = checks.length === 0;
+      $('r-checks').innerHTML = checks.map(function (c) {
+        return '<p class="check-note">* 확인 필요: ' + c + '</p>';
+      }).join('');
+      if (valid) {
+        try { history.replaceState(null, '', location.pathname + toQuery(st)); } catch (e) {}
+      }
+      $('copy-msg').textContent = '';
+    }
+
+    function renderBasis() {
+      $('ho-table').innerHTML = HO_ORDER.map(function (k) {
+        var h = HO[k];
+        return '<tr><td>' + h.label + '</td><td>약 ' + h.d + 'cm (' + fmtRange(h.dRange[0], h.dRange[1]) + ')</td><td>' +
+          fmtRange(h.people[0], h.people[1]) + '명' + (h.check ? '*' : '') + '</td><td>' + fix2(hoRatio(k)) + '배</td></tr>';
+      }).join('');
+      var src = Object.keys(SOURCES).map(function (k) { return '<li>' + SOURCES[k].name + '</li>'; });
+      src.push('<li>머핀 개수·에어프라이어 변환: 출처 있는 값을 찾지 못해 준비 중이에요.</li>');
+      $('all-sources').innerHTML = src.join('');
+    }
+
+    document.querySelector('main').addEventListener('change', function (ev) {
+      var t = ev.target;
+      if (t.name === 'mode') { st.mode = t.value; st.soon = false; $('soon').hidden = true; }
+      if (t.name === 'ho') {
+        st.ho = t.value; st.by = 'ho';
+        st.people = null; $('people').value = '';
+      }
+      if (t.name === 'fromShape') { shapes.from = t.value; syncPanLabels(); }
+      if (t.name === 'toShape') { shapes.to = t.value; syncPanLabels(); }
+      render();
+    });
+
+    function onPeople(v) {
+      st.people = v;
+      if (v === null) { st.by = 'ho'; setChecked('ho', st.ho); }
+      else st.by = 'people';
+      render();
+    }
+    $('people').addEventListener('input', function () {
+      onPeople(parseInt1($('people').value, 1, PEOPLE_MAX));
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-step]'), function (b) {
+      b.addEventListener('click', function () {
+        var d = Number(b.getAttribute('data-step'));
+        var cur = st.by === 'people' && st.people !== null ? st.people : HO[st.ho].people[1];
+        var v = Math.min(PEOPLE_MAX, Math.max(1, cur + d));
+        $('people').value = v;
+        onPeople(v);
+      });
+    });
+    ['from-a', 'from-b', 'to-a', 'to-b', 'h1', 'h2', 'eggs'].forEach(function (id) {
+      $(id).addEventListener('input', render);
+    });
+
+    $('copy').addEventListener('click', function () {
+      var url = location.href;
+      function done() { $('copy-msg').textContent = '복사했어요'; }
+      function fallback() {
+        var ta = document.createElement('textarea');
+        ta.value = url; ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) { $('copy-msg').textContent = '주소창에서 복사해 주세요'; }
+        document.body.removeChild(ta);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(done, fallback);
+      } else { fallback(); }
+    });
+
+    syncPanLabels();
+    renderBasis();
+    render();
+  })();
+  </script>
+</body>
+</html>
