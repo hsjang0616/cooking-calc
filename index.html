@@ -8,11 +8,12 @@
   <meta name="theme-color" content="#fffaf3">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍳</text></svg>">
   <link rel="stylesheet" href="style.css">
+  <script src="blog.js"></script>
 </head>
 <body>
   <main class="wrap">
     <div class="topbar">
-      <a class="back-link" href="【블로그 주소】">← 블로그로 돌아가기</a>
+      <a class="back-link" data-blog hidden>← 블로그로 돌아가기</a>
     </div>
 
     <h1>요리 계산기 모음</h1>
@@ -28,7 +29,7 @@
 
     <footer class="site-footer">
       <p>계산 결과는 참고용이에요. 재료 상태나 계량 방법에 따라 조금씩 달라질 수 있어요.</p>
-      <p><a href="【블로그 주소】">요리 블로그 보러 가기</a></p>
+      <p data-blog hidden><a>블로그로 돌아가기</a></p>
     </footer>
   </main>
 </body>

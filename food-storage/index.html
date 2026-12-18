@@ -6,6 +6,7 @@
   <title>식재료 보관 기한 계산기 | 귤·딸기·사과·배·굴·유자청 | 요리 계산기</title>
   <meta name="description" content="귤, 딸기, 사과, 배, 굴, 유자청을 실온·냉장·김치냉장고·냉동 중 어디에 두는지 고르면 언제까지 먹으면 좋은지 날짜로 바로 알려드려요. 기준 출처도 함께 보여드려요.">
   <link rel="stylesheet" href="../style.css">
+  <script src="../blog.js"></script>
   <style>
     /* 이 페이지 전용 — 결과까지 한 화면에 들어오도록 입력을 촘촘하게 */
     [hidden] { display: none !important; }
@@ -63,7 +64,7 @@
 <body>
   <main class="wrap">
     <div class="topbar">
-      <a class="back-link" href="【블로그 주소】">← 블로그 글로 돌아가기</a>
+      <a class="back-link" data-blog hidden>← 블로그 글로 돌아가기</a>
       <a class="back-link" href="../">다른 계산기</a>
     </div>
 
@@ -132,7 +133,7 @@
 
     <footer class="site-footer">
       <p>계산 결과는 참고용이에요. 보관 환경과 식재료 상태에 따라 달라질 수 있어요.</p>
-      <a href="【블로그 주소】">블로그 글로 돌아가기</a> · <a href="../">다른 계산기 보기</a>
+      <span data-blog hidden><a>블로그 글로 돌아가기</a> · </span><a href="../">다른 계산기 보기</a>
     </footer>
   </main>
 

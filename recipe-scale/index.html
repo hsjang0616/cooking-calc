@@ -6,6 +6,7 @@
   <title>레시피 인분 환산 계산기 | 요리 계산기</title>
   <meta name="description" content="2인분 레시피를 3인분, 5인분으로! 원래 인분과 원하는 인분을 넣으면 재료 양을 큰술·작은술·컵 단위로 바로 바꿔드려요.">
   <link rel="stylesheet" href="../style.css">
+  <script src="../blog.js"></script>
   <style>
     .servings { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .stepper { display: grid; grid-template-columns: 44px 1fr 44px; gap: 6px; align-items: center; }
@@ -73,7 +74,7 @@
 <body>
   <main class="wrap">
     <div class="topbar">
-      <a class="back-link" href="【블로그 주소】">← 블로그 글로 돌아가기</a>
+      <a class="back-link" data-blog hidden>← 블로그 글로 돌아가기</a>
       <a class="back-link" href="../">다른 계산기</a>
     </div>
 
@@ -141,7 +142,7 @@
     </section>
 
     <footer class="site-footer">
-      <a href="【블로그 주소】">블로그 글로 돌아가기</a> · <a href="../">다른 계산기 보기</a>
+      <span data-blog hidden><a>블로그 글로 돌아가기</a> · </span><a href="../">다른 계산기 보기</a>
     </footer>
   </main>
 

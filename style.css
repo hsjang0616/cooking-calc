@@ -333,3 +333,5 @@ select:focus {
 .site-footer a {
   color: var(--muted);
 }
+
+[hidden] { display: none !important; }

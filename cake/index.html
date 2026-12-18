@@ -6,6 +6,7 @@
   <title>케이크 틀 계산기 | 케이크 1호·2호·3호 지름·인원, 틀 바꿀 때 반죽 배율 | 요리 계산기</title>
   <meta name="description" content="케이크 미니·1호·2호·3호의 지름과 몇 인분인지, 인원에 맞는 호수를 바로 알려드려요. 원형틀을 사각틀이나 다른 크기로 바꿀 때 반죽 배율과 달걀 개수도 계산해요.">
   <link rel="stylesheet" href="../style.css">
+  <script src="../blog.js"></script>
   <style>
     /* 이 페이지 전용 */
     [hidden] { display: none !important; }
@@ -81,7 +82,7 @@
 <body>
   <main class="wrap">
     <div class="topbar">
-      <a class="back-link" href="【블로그 주소】">← 블로그 글로 돌아가기</a>
+      <a class="back-link" data-blog hidden>← 블로그 글로 돌아가기</a>
       <a class="back-link" href="../">다른 계산기</a>
     </div>
 
@@ -204,7 +205,7 @@
 
     <footer class="site-footer">
       <p>계산 결과는 참고용이에요. 케이크 가게와 틀 제조사마다 치수가 조금씩 달라요.</p>
-      <a href="【블로그 주소】">블로그 글로 돌아가기</a> · <a href="../">다른 계산기 보기</a>
+      <span data-blog hidden><a>블로그 글로 돌아가기</a> · </span><a href="../">다른 계산기 보기</a>
     </footer>
   </main>
 
