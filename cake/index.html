@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>케이크 틀 계산기 | 케이크 1호·2호·3호 지름·인원, 틀 바꿀 때 반죽 배율 | 요리 계산기</title>
-  <meta name="description" content="케이크 미니·1호·2호·3호의 지름과 몇 인분인지, 인원에 맞는 호수를 바로 알려드려요. 원형틀을 사각틀이나 다른 크기로 바꿀 때 반죽 배율과 달걀 개수도 계산해요.">
+  <title>케이크 틀 계산기 | 케이크 1호·2호·3호 인원, 롤케이크 몇인분, 틀 바꿀 때 반죽 배율 | 요리 계산기</title>
+  <meta name="description" content="케이크 미니·1호·2호·3호의 지름과 몇 인분인지, 롤케이크는 인원에 맞는 길이와 줄 수를 바로 알려드려요. 원형틀을 사각틀이나 다른 크기로 바꿀 때 반죽 배율과 달걀 개수도 계산해요.">
   <link rel="stylesheet" href="../style.css">
   <script src="../blog.js"></script>
   <style>
@@ -16,11 +16,12 @@
     .form-card .field { margin-bottom: 10px; }
     .form-card .field:last-child { margin-bottom: 0; }
     .form-card .field-title { font-size: 15px; margin-bottom: 4px; }
-    .choices.grid2, .choices.grid3, .choices.grid4 { display: grid; gap: 6px; }
+    .choices.grid2, .choices.grid3, .choices.grid4, .choices.grid5 { display: grid; gap: 6px; }
     .choices.grid2 { grid-template-columns: repeat(2, 1fr); }
     .choices.grid3 { grid-template-columns: repeat(3, 1fr); }
     .choices.grid4 { grid-template-columns: repeat(4, 1fr); }
-    .choices.grid2 span, .choices.grid3 span, .choices.grid4 span {
+    .choices.grid5 { grid-template-columns: repeat(5, 1fr); }
+    .choices.grid2 span, .choices.grid3 span, .choices.grid4 span, .choices.grid5 span {
       width: 100%; justify-content: center; min-height: 44px;
       padding: 0 2px; font-size: 15px; text-align: center; line-height: 1.2;
     }
@@ -87,9 +88,9 @@
     </div>
 
     <h1>케이크 틀 계산기</h1>
-    <p class="lead">케이크 호수별 지름과 인원, 틀을 바꿀 때 반죽 배율을 바로 알려드려요.</p>
+    <p class="lead">케이크 호수별 지름과 인원, 롤케이크 길이, 틀을 바꿀 때 반죽 배율을 바로 알려드려요.</p>
 
-    <div class="choices grid4 modes" id="mode" role="radiogroup" aria-label="계산 종류"></div>
+    <div class="choices grid3 modes" id="mode" role="radiogroup" aria-label="계산 종류"></div>
     <p class="notice" id="soon" hidden>준비 중인 기능이에요. 지금은 호수·인원 계산을 보여드려요.</p>
 
     <!-- ① 호수·인원 -->
@@ -164,6 +165,39 @@
       </details>
     </section>
 
+    <!-- ③ 롤케이크 -->
+    <section class="card form-card" id="form-roll" hidden>
+      <div class="field">
+        <label class="field-title" for="roll-people">먹을 인원</label>
+        <div class="stepper">
+          <button type="button" class="btn ghost" data-rstep="-1" aria-label="1명 줄이기">−</button>
+          <input type="text" id="roll-people" inputmode="numeric" autocomplete="off" placeholder="예: 20">
+          <button type="button" class="btn ghost" data-rstep="1" aria-label="1명 늘리기">+</button>
+        </div>
+      </div>
+      <div class="field">
+        <span class="field-title" id="t-cut">1인분 두께</span>
+        <div class="choices grid3" id="cut" role="radiogroup" aria-labelledby="t-cut"></div>
+      </div>
+      <div class="field">
+        <span class="field-title" id="t-len">롤 1줄 길이</span>
+        <div class="choices grid4" id="len" role="radiogroup" aria-labelledby="t-len"></div>
+      </div>
+      <div class="field">
+        <label class="field-title" for="len-in">직접 입력</label>
+        <div class="input-row"><input type="text" id="len-in" inputmode="decimal" autocomplete="off" placeholder="상세 페이지 길이"><span class="unit">cm</span></div>
+        <p class="hint">제품 상세 페이지의 cm 표기를 넣어 주세요 (1~60cm).</p>
+      </div>
+      <div class="field">
+        <span class="field-title" id="t-trim">양 끝 다듬기 (한쪽)</span>
+        <div class="choices grid3" id="trim" role="radiogroup" aria-labelledby="t-trim"></div>
+      </div>
+      <div class="field">
+        <span class="field-title" id="t-mix">홀케이크와 섞기 (선택)</span>
+        <div class="choices grid5" id="mix" role="radiogroup" aria-labelledby="t-mix"></div>
+      </div>
+    </section>
+
     <!-- 결과 -->
     <section class="result cake" aria-live="polite">
       <div class="res-head">
@@ -193,6 +227,21 @@
         <li>인원 → 호수: 인원 범위의 가장 큰 수가 입력한 인원 이상인 가장 작은 호수</li>
         <li>배율은 소수 둘째 자리까지 반올림해 크게, 반올림 전 값은 작게 보여드려요.</li>
       </ul>
+      <h2 style="margin-top:14px">롤케이크</h2>
+      <ul>
+        <li>필요한 총 길이 = 먹을 인원 × 1인분 두께 (예: 20명 × 3cm = 60cm). 소수가 나오면 1cm 단위로 올려 크게 보여드려요.</li>
+        <li>1줄에서 나오는 조각 = 내림((1줄 길이 − 한쪽 다듬기 × 2) ÷ 1인분 두께)</li>
+        <li>필요한 줄 수 = 올림(롤로 먹을 인원 ÷ 1줄 조각 수) / 남는 조각 = 줄 수 × 1줄 조각 − 롤로 먹을 인원</li>
+        <li>한 조각 실제 두께 = (1줄 길이 − 다듬기 × 2) ÷ 1줄 조각 수 — 정해 둔 두께를 나눈 계산값이에요.</li>
+        <li>홀케이크와 섞으면 롤로 먹을 인원 = 인원 − 그 호수 인원의 많은 쪽 (예: 2호 6~8명 → 8명을 빼요)</li>
+        <li>1줄을 따로 사면 줄마다 끝이 남아서, 총 길이가 맞아도 줄 수가 하나 더 필요할 수 있어요.</li>
+        <li id="cut-basis"></li>
+      </ul>
+      <table>
+        <thead><tr><th>1줄 길이</th><th>양 끝 1cm 빼고</th><th>끝까지 다 먹으면</th></tr></thead>
+        <tbody id="roll-table"></tbody>
+      </table>
+      <p class="hint">1인분 3cm 기준이에요. * 1인분 두께는 확인 필요 값이에요.</p>
       <h2 style="margin-top:14px">호수별 기준 값</h2>
       <table>
         <thead><tr><th>호수</th><th>지름</th><th>인원</th><th>1호 대비</th></tr></thead>
@@ -216,7 +265,9 @@
   var SOURCES = {
     shopKr: { name: '국내 케이크 가게 주문 안내 (호수별 지름·인원 표기)', short: '국내 가게 안내' },
     macaroni: { name: 'macaroni (macaro-ni.jp) 케이크 号 사이즈 안내: 1号 ≈ 3cm, 4号 12cm 2~4인, 5号 15cm 4~6인, 6号 18cm 6~8인, 7号 21cm 8~10인', short: 'macaroni(일본)' },
-    geometry: { name: '원·사각형 넓이 공식 (계산값, 출처 불필요)', short: '넓이 계산' }
+    geometry: { name: '원·사각형 넓이 공식 (계산값, 출처 불필요)', short: '넓이 계산' },
+    rollJp: { name: 'macaroni (macaro-ni.jp) 케이크 사이즈 안내: 롤케이크 1인분 약 3cm, 12cm 3~4인, 필요한 길이 = 인원 × 3 (일본 자료)', short: 'macaroni(일본)' },
+    rollSv: { name: 'Sweets Village (shop.sweetsvillage.com, 일본 케이크 판매점) 케이크 사이즈 칼럼: 2.5~3cm 폭으로 자르면 20cm 7~8인분 (일본 자료)', short: 'Sweets Village(일본)' }
   };
 
   var PEOPLE_CHECK = '가게마다 다름, 국내 자료 1곳 + 일본 자료';
@@ -247,9 +298,28 @@
     timeCut: { d: null, check: '에어프라이어 시간 단축률은 제조사 설명서 출처를 찾지 못했어요' }
   };
 
+  // 롤케이크 1인분 두께(cm)
+  //   일본 자료: macaroni "1人分は3cm", Sweets Village "2.5~3cm幅" → 2.5~3cm
+  //   국내 제과점(파리바게뜨·뚜레쥬르) 상세 페이지에서 1인분 두께·권장 인원 표기는 찾지 못했어요.
+  //   2cm는 간식으로 얇게 자를 때 고르는 값(출처 없음).
+  var ROLL = {
+    cuts: [
+      { key: '2', v: 2, check: '2cm는 식사 뒤 간식으로 얇게 자를 때 고르는 값이라 출처가 없어요' },
+      { key: '2.5', v: 2.5 },
+      { key: '3', v: 3 }
+    ],
+    cutRange: [2.5, 3],
+    cutSrc: ['rollJp', 'rollSv'],
+    cutCheck: '1인분 두께 2.5~3cm는 일본 자료 기준이고, 국내 제과점 표기는 찾지 못했어요',
+    lens: [15, 20, 30, 40],
+    trims: [0, 1, 2],
+    def: { people: 6, cut: 3, len: 20, trim: 1 }
+  };
+
   var MODES = [
     { key: 'ho', label: '🎂 호수·인원', ready: true },
     { key: 'pan', label: '🔄 틀 바꾸기', ready: true },
+    { key: 'roll', label: '🍥 롤케이크', ready: true },
     { key: 'muffin', label: '🧁 머핀 개수', ready: MUFFIN.fill.d !== null && MUFFIN.batterHeight.d !== null },
     { key: 'air', label: '🔥 에어프라이어', ready: AIR.tempDown.d !== null && AIR.timeCut.d !== null }
   ];
@@ -371,6 +441,38 @@
     return out;
   }
 
+  // ---- 롤케이크 ----
+  // 1줄에서 나오는 조각 (부동소수 오차 때문에 아주 작은 값을 더해 내림)
+  function rollPieces(len, trim, cut) {
+    var usable = len - trim * 2;
+    return usable > 0 ? Math.floor(usable / cut + 1e-9) : 0;
+  }
+  function cutOf(key) { return ROLL.cuts.filter(function (c) { return c.key === key; })[0] || null; }
+
+  // people: 인원, cut: 두께(cm), len: 1줄 길이(cm), trim: 한쪽 다듬기(cm), mix: HO 키 또는 null
+  function computeRoll(people, cut, len, trim, mix) {
+    var mixMax = mix ? HO[mix].people[1] : 0;
+    var rest = Math.max(0, people - mixMax);
+    var usable = len - trim * 2;
+    var pieces = rollPieces(len, trim, cut);
+    var out = {
+      people: people, cut: cut, len: len, trim: trim, mix: mix, mixMax: mixMax,
+      rest: rest, total: rest * cut, usable: usable, pieces: pieces,
+      piecesRaw: usable > 0 ? usable / cut : 0,
+      lines: null, left: null, buy: null, actual: null
+    };
+    if (pieces > 0) {
+      out.actual = usable / pieces;
+      out.lines = Math.ceil(rest / pieces);
+      out.left = out.lines * pieces - rest;
+      out.buy = out.lines * len;
+    }
+    out.table = ROLL.lens.map(function (L) {
+      return { len: L, pieces: rollPieces(L, trim, cut), full: rollPieces(L, 0, cut) };
+    });
+    return out;
+  }
+
   // ---- URL ----
   var DEF = { mode: 'ho', ho: '1', from: 'round-15', to: 'round-18' };
 
@@ -391,10 +493,24 @@
     };
     if (st.h1 === null || st.h2 === null) { st.h1 = null; st.h2 = null; }
     st.by = st.people !== null ? 'people' : 'ho';
+    // 롤케이크 (ho는 롤 모드에서만 '홀케이크 섞기'로 읽어요)
+    var cutRaw = p.get('cut');
+    var cut = cutRaw !== null ? cutOf(String(parseNum(cutRaw, 1, 10))) : null;
+    st.rp = st.people !== null ? st.people : ROLL.def.people;
+    st.cut = cut ? cut.v : ROLL.def.cut;
+    st.len = parseNum(p.get('len'), 1, 60);
+    if (st.len === null) st.len = ROLL.def.len;
+    st.trim = parseInt1(p.get('trim'), 0, 2);
+    if (st.trim === null) st.trim = ROLL.def.trim;
+    st.mix = st.mode === 'roll' && HO[p.get('ho')] ? p.get('ho') : null;
     return st;
   }
 
   function toQuery(st) {
+    if (st.mode === 'roll') {
+      return '?mode=roll&people=' + st.rp + '&cut=' + fmtNum(st.cut) + '&len=' + fmtNum(st.len) +
+        '&trim=' + st.trim + (st.mix ? '&ho=' + st.mix : '');
+    }
     if (st.mode === 'pan') {
       var q = 'mode=pan&from=' + panToString(st.from) + '&to=' + panToString(st.to);
       if (st.h1 !== null && st.h2 !== null) q += '&h1=' + fmtNum(st.h1) + '&h2=' + fmtNum(st.h2);
@@ -444,6 +560,14 @@
       { key: 'round', label: '원형' }, { key: 'square', label: '정사각' },
       { key: 'rect', label: '직사각' }, { key: 'auto', label: '같은 양 정사각 찾기' }
     ], st.to.shape);
+    chips($('cut'), 'cut', ROLL.cuts.map(function (c) { return { key: c.key, label: c.key + 'cm' }; }), fmtNum(st.cut));
+    chips($('len'), 'len', ROLL.lens.map(function (L) { return { key: String(L), label: L + 'cm' }; }), fmtNum(st.len));
+    chips($('trim'), 'trim', ROLL.trims.map(function (t) { return { key: String(t), label: t + 'cm' }; }), String(st.trim));
+    chips($('mix'), 'mix', [{ key: 'none', label: '없음' }].concat(HO_ORDER.map(function (k) {
+      return { key: k, label: HO[k].label };
+    })), st.mix || 'none');
+    $('roll-people').value = st.rp;
+    $('len-in').value = fmtNum(st.len);
 
     // 입력칸 초기값
     $('people').value = st.people !== null ? st.people : '';
@@ -574,13 +698,93 @@
       return { checks: [], valid: true };
     }
 
+    function renderRoll() {
+      var people = parseInt1($('roll-people').value, 1, PEOPLE_MAX);
+      var len = parseNum($('len-in').value, 1, 60);
+      var checks = [ROLL.cutCheck];
+      var c = cutOf(fmtNum(st.cut));
+      if (c && c.check) checks.push(c.check);
+      $('r-tip').textContent = '칼을 따뜻한 물에 데워 닦으면서 자르면 크림 단면이 깔끔해요.';
+
+      if (people === null || len === null) {
+        $('r-label').textContent = '필요한 롤케이크 길이';
+        $('r-main').classList.add('muted');
+        $('r-main').textContent = people === null ? '인원을 넣어 주세요' : '롤 길이를 넣어 주세요';
+        $('r-raw').textContent = people === null ? '1~' + PEOPLE_MAX + '명' : '1~60cm, 소수점은 . 으로 (예: 22.5)';
+        $('r-rows').innerHTML = '';
+        return { checks: checks, valid: false };
+      }
+      st.rp = people; st.len = len;
+      var r = computeRoll(people, st.cut, len, st.trim, st.mix);
+      var rows = [];
+      var mixH = st.mix ? HO[st.mix] : null;
+      $('r-label').textContent = (mixH ? '홀케이크 ' + mixH.label + '와 함께, ' : '') + people + '명이 먹을 롤케이크';
+
+      if (mixH) {
+        rows.push(row('홀케이크', mixH.label + ' ' + fmtRange(mixH.people[0], mixH.people[1]) + '명' + tag(mixH) +
+          '<br><small>많은 쪽 ' + r.mixMax + '명을 빼고, 남은 ' + r.rest + '명을 롤로 채워요</small>'));
+        checks.push(mixH.label + ' 인원: ' + mixH.check);
+      }
+
+      if (r.rest === 0) {
+        $('r-main').classList.add('muted');
+        $('r-main').textContent = '홀케이크만으로 충분해요';
+        $('r-raw').textContent = people + '명 ≤ ' + mixH.label + ' ' + r.mixMax + '명 · 롤은 없어도 돼요';
+        $('r-rows').innerHTML = rows.join('');
+        return { checks: checks, valid: true };
+      }
+      if (r.pieces === 0) {
+        $('r-main').classList.add('muted');
+        $('r-main').textContent = '롤이 너무 짧아요';
+        $('r-raw').textContent = '양 끝 ' + st.trim + 'cm씩 빼면 ' + fmtNum(Math.max(0, r.usable)) + 'cm라 ' + fmtNum(st.cut) + 'cm 1조각도 안 나와요';
+        $('r-rows').innerHTML = rows.join('');
+        return { checks: checks, valid: true };
+      }
+
+      $('r-main').classList.remove('muted');
+      $('r-main').innerHTML = Math.ceil(r.total - 1e-9) + 'cm<span class="sep">·</span>' + fmtNum(len) + 'cm ' + r.lines + '줄';
+      $('r-raw').textContent = r.rest + '명 × ' + fmtNum(st.cut) + 'cm = ' + fmtNum(r.total) + 'cm (반올림 전) · 1줄씩 사면 ' +
+        fmtNum(len) + 'cm × ' + r.lines + ' = ' + fmtNum(r.buy) + 'cm';
+
+      rows.push(row('1줄 조각', '<strong>' + r.pieces + '조각</strong>' +
+        '<br><small>(' + fmtNum(len) + ' − ' + st.trim + '×2) ÷ ' + fmtNum(st.cut) + ' = ' + r.piecesRaw.toFixed(2) + ' → 내림 ' + r.pieces + '</small>'));
+      var linesHtml = '<strong>' + r.lines + '줄</strong>' +
+        '<br><small>' + r.rest + '명 ÷ ' + r.pieces + '조각 = ' + (r.rest / r.pieces).toFixed(2) + ' → 올림 ' + r.lines + '</small>';
+      if (Math.ceil(r.total / len - 1e-9) < r.lines) {
+        linesHtml += '<span class="note">총 길이로는 ' + Math.ceil(r.total / len - 1e-9) + '줄이지만, 줄마다 끝이 남아서 ' + r.lines + '줄이 필요해요</span>';
+      }
+      rows.push(row('줄 수', linesHtml));
+      var leftHtml = '<strong>' + r.left + '조각</strong>' + (r.left === 0 ? ' · 딱 맞아요' : '');
+      if (r.left < 2) leftHtml += '<span class="note">2~3조각 넉넉히 하려면 ' + (r.lines + 1) + '줄</span>';
+      rows.push(row('남는 조각', leftHtml));
+      rows.push(row('한 조각', '약 ' + r.actual.toFixed(1) + 'cm' +
+        '<br><small>' + fmtNum(r.usable) + ' ÷ ' + r.pieces + ' = ' + r.actual.toFixed(3) + 'cm</small>'));
+      rows.push(row('길이별', r.table.map(function (t) {
+        return t.len + 'cm → <strong>' + t.pieces + '명</strong>' + (st.trim > 0 && t.full !== t.pieces ? ' <small>(끝까지 ' + t.full + '명)</small>' : '');
+      }).join('<br>') + '<br><small>' + fmtNum(st.cut) + 'cm·양 끝 ' + st.trim + 'cm 기준</small>'));
+      $('r-rows').innerHTML = rows.join('');
+
+      var cutTip;
+      if (r.pieces === 1) cutTip = '자르지 않고 1조각이에요.';
+      else if (r.pieces === 2) cutTip = '반으로 자르면 2조각이에요.';
+      else if (r.pieces % 2 === 0) cutTip = '반으로 자른 뒤 반쪽을 ' + (r.pieces / 2) + '등분하면 ' + r.pieces + '조각이에요.';
+      else cutTip = r.actual.toFixed(1) + 'cm마다 칼집을 살짝 내고 자르면 ' + r.pieces + '조각이 고르게 나와요.';
+      if (st.trim > 0) cutTip = '양 끝 ' + st.trim + 'cm를 먼저 잘라 내고, ' + cutTip;
+      $('r-tip').textContent = cutTip + ' ' + $('r-tip').textContent;
+      return { checks: checks, valid: true };
+    }
+
     function render() {
       $('form-ho').hidden = st.mode !== 'ho';
       $('form-pan').hidden = st.mode !== 'pan';
+      $('form-roll').hidden = st.mode !== 'roll';
       var checks, valid = true;
       if (st.mode === 'pan') {
         var p = renderPan();
         checks = p.checks; valid = p.valid;
+      } else if (st.mode === 'roll') {
+        var rr = renderRoll();
+        checks = rr.checks; valid = rr.valid;
       } else {
         checks = renderHo();
       }
@@ -600,7 +804,14 @@
         return '<tr><td>' + h.label + '</td><td>약 ' + h.d + 'cm (' + fmtRange(h.dRange[0], h.dRange[1]) + ')</td><td>' +
           fmtRange(h.people[0], h.people[1]) + '명' + (h.check ? '*' : '') + '</td><td>' + fix2(hoRatio(k)) + '배</td></tr>';
       }).join('');
+      $('roll-table').innerHTML = ROLL.lens.map(function (L) {
+        return '<tr><td>' + L + 'cm</td><td>' + rollPieces(L, 1, 3) + '조각 (' + rollPieces(L, 1, 3) + '명*)</td><td>' +
+          rollPieces(L, 0, 3) + '조각</td></tr>';
+      }).join('');
+      $('cut-basis').innerHTML = '1인분 두께: ' + fmtRange(ROLL.cutRange[0], ROLL.cutRange[1]) + 'cm <span class="badge">확인 필요</span> — ' +
+        ROLL.cutCheck + ' (' + srcShort(ROLL.cutSrc) + '). 2cm는 간식으로 얇게 자를 때 고르는 값이에요.';
       var src = Object.keys(SOURCES).map(function (k) { return '<li>' + SOURCES[k].name + '</li>'; });
+      src.push('<li>국내 제과점(파리바게뜨·뚜레쥬르) 롤케이크 상세 페이지: 1인분 두께·권장 인원 표기를 찾지 못했어요.</li>');
       src.push('<li>머핀 개수·에어프라이어 변환: 출처 있는 값을 찾지 못해 준비 중이에요.</li>');
       $('all-sources').innerHTML = src.join('');
     }
@@ -614,7 +825,28 @@
       }
       if (t.name === 'fromShape') { shapes.from = t.value; syncPanLabels(); }
       if (t.name === 'toShape') { shapes.to = t.value; syncPanLabels(); }
+      if (t.name === 'cut') st.cut = Number(t.value);
+      if (t.name === 'len') { $('len-in').value = t.value; }
+      if (t.name === 'trim') st.trim = Number(t.value);
+      if (t.name === 'mix') st.mix = t.value === 'none' ? null : t.value;
       render();
+    });
+
+    // 롤케이크 입력
+    $('roll-people').addEventListener('input', render);
+    $('len-in').addEventListener('input', function () {
+      var v = parseNum($('len-in').value, 1, 60);
+      setChecked('len', v !== null ? fmtNum(v) : '');
+      render();
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-rstep]'), function (b) {
+      b.addEventListener('click', function () {
+        var d = Number(b.getAttribute('data-rstep'));
+        var cur = parseInt1($('roll-people').value, 1, PEOPLE_MAX);
+        if (cur === null) cur = st.rp;
+        $('roll-people').value = Math.min(PEOPLE_MAX, Math.max(1, cur + d));
+        render();
+      });
     });
 
     function onPeople(v) {
