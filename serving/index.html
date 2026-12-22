@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>1인분 양 계산기 | 떡국떡·쌀·소면·파스타·라면·삼겹살·소고기·냉동만두 몇 g? | 요리 계산기</title>
-  <meta name="description" content="떡국떡, 쌀, 소면, 파스타, 라면, 삼겹살, 소고기, 냉동만두를 몇 명이 먹을지 넣으면 사야 할 양과 물·육수 양을 바로 알려드려요. 소고기는 정육 팩 개수와 스테이크 장 수, 냉동만두는 왕교자·고기만두·물만두 1인분 몇 개인지와 봉지 수도 보여드려요.">
+  <title>1인분 양 계산기 | 떡국떡·떡볶이떡·쌀·소면·파스타·라면·삼겹살·소고기·냉동만두 몇 g? | 요리 계산기</title>
+  <meta name="description" content="떡국떡, 떡볶이떡, 쌀, 소면, 파스타, 라면, 삼겹살, 소고기, 냉동만두를 몇 명이 먹을지 넣으면 사야 할 양과 물·육수 양을 바로 알려드려요. 떡볶이는 밀떡·쌀떡과 어묵·라면사리에 맞춘 물 양, 소고기는 정육 팩 개수와 스테이크 장 수, 냉동만두는 왕교자·고기만두·물만두 1인분 몇 개인지와 봉지 수도 보여드려요.">
   <link rel="stylesheet" href="../style.css">
   <script src="../blog.js"></script>
   <style>
@@ -112,6 +112,32 @@
         <span class="field-title" id="t-size">먹는 양</span>
         <div class="choices grid3" id="size" role="radiogroup" aria-labelledby="t-size"></div>
       </div>
+      <div id="tb-fields" hidden>
+        <div class="field">
+          <span class="field-title" id="t-tbtype">떡 종류</span>
+          <div class="choices grid3" id="tbtype" role="radiogroup" aria-labelledby="t-tbtype"></div>
+          <p class="hint" id="tbtype-note"></p>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label class="field-title" for="fishcake">사각 어묵 (장)</label>
+            <div class="stepper">
+              <button type="button" class="btn ghost" data-step="fishcake" data-d="-1" aria-label="어묵 1장 줄이기">−</button>
+              <input type="text" id="fishcake" inputmode="numeric" autocomplete="off">
+              <button type="button" class="btn ghost" data-step="fishcake" data-d="1" aria-label="어묵 1장 늘리기">+</button>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-title" for="sari">라면사리 (개)</label>
+            <div class="stepper">
+              <button type="button" class="btn ghost" data-step="sari" data-d="-1" aria-label="라면사리 1개 줄이기">−</button>
+              <input type="text" id="sari" inputmode="numeric" autocomplete="off">
+              <button type="button" class="btn ghost" data-step="sari" data-d="1" aria-label="라면사리 1개 늘리기">+</button>
+            </div>
+          </div>
+        </div>
+        <p class="hint">삶은 달걀·만두는 물을 늘리지 않아도 돼요.</p>
+      </div>
       <div class="field" id="thick-field" hidden>
         <span class="field-title" id="t-thick">스테이크 두께</span>
         <div class="choices grid3" id="thick" role="radiogroup" aria-labelledby="t-thick"></div>
@@ -134,7 +160,7 @@
         <p class="hint">포장의 총중량 ÷ 들어 있는 개수예요. 비우면 종류별 기본값으로 계산해요.</p>
       </div>
       <details class="more" id="more">
-        <summary>가진 양으로 며칠 먹는지 보기 (선택)</summary>
+        <summary id="more-summary">가진 양으로 며칠 먹는지 보기 (선택)</summary>
         <div class="row2 opt">
           <div class="field">
             <label class="field-title" for="have" id="have-label">가진 양</label>
@@ -143,7 +169,7 @@
               <span class="unit" id="have-unit">g</span>
             </div>
           </div>
-          <div class="field">
+          <div class="field" id="meals-field">
             <label class="field-title" for="meals">하루 끼니 수</label>
             <div class="input-row">
               <input type="text" id="meals" inputmode="numeric" autocomplete="off">
@@ -199,7 +225,13 @@
         <li>만두 필요 무게 = 적은 개수 × 무거운 1개, 많은 개수 × 가벼운 1개 (작은 값부터), 10g 반올림</li>
         <li>1봉지 개수 = 봉지 무게 ÷ 1개 무게, 내림 / 봉지 수 = 필요 무게 큰 쪽 ÷ 봉지 무게, 올림. 봉지 무게를 비우면 1,000g으로 계산해요.</li>
         <li>만두 가진 양으로 몇 인분 = 가진 양 ÷ (1인분 개수 × 1개 무게), 내림</li>
-        <li>1인분이 범위라서 결과도 범위로 보여드려요. 무게는 10g 단위로 반올림해 크게, 반올림 전 값은 작게 보여드려요. 삼겹살·소고기는 1kg 이상이면 kg도 함께 보여드려요.</li>
+        <li>떡볶이떡: 필요한 떡 = 위 필요량 식과 같아요. 1인분 150~200g <b>*</b>이에요. 오뚜기 국물 떡볶이 키트는 2인분에 떡 150g × 2봉이라 150g과 맞고, 200g 상한은 블로그 기준이에요. 식약처 1회 섭취참고량 떡류 100g은 간식 떡까지 묶은 영양표시용 값이라 쓰지 않아요.</li>
+        <li>떡볶이 봉지 수 = 필요한 떡 큰 쪽 ÷ 봉지 무게, 올림. 봉지 무게를 비우면 500g으로 계산해요. 1봉지 몇 인분 = 봉지 무게 ÷ 200g ~ 봉지 무게 ÷ 150g, 내림 (500g이면 2~3인분).</li>
+        <li>떡볶이 물(사리 전) = (150~200ml × 인원) + 50ml <b>*</b>. 인원 = 어른 + 아이 × 0.6이고, 먹는 양 배율은 넣지 않아요. 1인분 200~250ml · 2인분 350~450ml · 3인분 500~650ml · 4인분 650~850ml · 6인분 950~1,250ml · 8인분 1,250~1,650ml예요. 냄비가 커지면 졸아드는 비율이 작아서 인원에 딱 비례하게 늘리지 않아요.</li>
+        <li>밀떡이면 물 × 1.1 <b>*</b> (국물이 빨리 걸쭉해져요). 사리 넣은 뒤 물 = 사리 전 물 + 어묵 사각 1장당 50ml <b>*</b> + 라면사리 1개당 200ml <b>*</b>. 삶은 달걀·만두는 0ml예요. 물은 10ml 단위로 반올림해요.</li>
+        <li>떡볶이 가진 떡으로 몇 인분 = 가진 양 ÷ 200g ~ 가진 양 ÷ 150g, 내림. 모자라는 양 = 필요한 떡(반올림한 값) − 가진 양, 10g 반올림이에요.</li>
+        <li>떡볶이 봉지나 밀키트에 물 양이 적혀 있으면 그 값을 먼저 따라 주세요. 참고로 엽기떡볶이 밀키트는 2인분에 물 500ml(어묵·소시지 포함)라 이 계산보다 많아요.</li>
+        <li>1인분이 범위라서 결과도 범위로 보여드려요. 무게는 10g 단위로 반올림해 크게, 반올림 전 값은 작게 보여드려요. 삼겹살·소고기·떡볶이떡은 1kg 이상이면 kg도, 떡볶이 물은 1,000ml 이상이면 L도 함께 보여드려요.</li>
       </ul>
       <h2 style="margin-top:14px">품목별 기준 값</h2>
       <table>
@@ -238,6 +270,7 @@
     pkgWang: { name: '업소용 왕교자 표기: 식자재왕 고기왕교자 1.05kg(35g×30개 → 1,050 ÷ 30 = 35g), 삼성웰스토리 엄지 왕교자 1.05kg(35g×약 27개). 비비고 왕교자 1.05kg 등 가정용 제품의 개수 표기는 찾지 못했어요', short: '제품 표기' },
     pkgMul: { name: '업소용 물만두 표기: 굿프랜즈 물만두 1.35kg(8.5g×158개 → 1,350 ÷ 158 ≈ 8.5g), 네니아 우리밀 물만두 1kg(9g×112개 내외 → 1,000 ÷ 112 ≈ 8.9g). 비비고·오뚜기 물만두의 개수 표기는 찾지 못했어요', short: '제품 표기' },
     manduNews: { name: '고향만두 1개 무게 보도: 한경비즈니스 “초창기 고향만두 1개 13.5g”, 한국소비자원 2021년 비교 “고향만두 김치가득 1개 13g”', short: '언론 보도' },
+    pkgTbKit: { name: '떡볶이 키트 표기: 오뚜기 맛있는 국물 떡볶이 424g(2인분) 구성 떡 150g × 2봉 (SSG 판매 페이지). 엽기떡볶이 밀키트 2인분 물 500ml(대학내일 보도, 어묵·소시지 포함)', short: '제품 표기' },
     blog: { name: '블로그 프로젝트 기준 값 (공식 출처 확인 전)', short: '블로그 기준' }
   };
 
@@ -340,9 +373,41 @@
       note: '포장의 총중량 ÷ 들어 있는 개수로 1개 무게를 구해 넣으면 더 정확해요.',
       water: null,
       pack: { input: true, label: '봉지', def: 1000, hint: '비우면 1,000g으로 계산해요. 포장의 총중량을 넣어 주세요.' }
+    },
+    // ----- 떡볶이떡 (2026-12-22 추가) -----
+    // 1인분 떡 150~200g (확인 필요). 150g = 오뚜기 맛있는 국물 떡볶이 키트 2인분 떡 150g×2봉(SSG 판매 페이지).
+    //   200g 상한은 공식 출처 못 찾음 → 블로그 기준. 송학식품·칠갑농산 떡볶이떡 봉지의 인분·물 표기는 찾지 못함.
+    //   식약처 1회 섭취참고량 떡류 100g은 간식 떡까지 묶은 영양표시용 값이라 쓰지 않아요.
+    // 물 1인분 200~250ml = (150~200ml × 1) + 50ml. 블로그 기준 (확인 필요).
+    //   참고 범위: 밀키트·레시피 2인분 물 200~500ml로 제품마다 차이가 커요 (엽떡 밀키트 500ml, 레시피 350ml 등).
+    tteokbokki: {
+      name: '떡볶이떡', emoji: '🌶️', unit: 'g', haveUnit: 'g', showKg: true, tteokbokki: true,
+      serving: { d: [150, 200], src: ['pkgTbKit', 'blog'], check: '떡볶이 1인분 떡 150~200g 중 150g은 떡볶이 키트 표기와 맞지만, 200g 상한은 공식 출처를 찾지 못했어요' },
+      note: '어묵·라면사리를 넣으면 물을 따로 늘려요. 봉지에 물 양이 적혀 있으면 그 값을 먼저 따라 주세요.',
+      water: { label: '물', d: [200, 250], src: ['blog'], check: '떡볶이 물 (150~200ml × 인원) + 50ml(1인분 200~250ml)은 블로그 기준이에요. 밀키트마다 물 양이 달라요', show: 'ml' },
+      pack: { input: true, label: '봉지', def: 500, hint: '비우면 500g으로 계산해요. 떡 봉지의 중량을 넣어 주세요.' }
     }
   };
-  var ITEM_ORDER = ['tteok', 'rice', 'somen', 'pasta', 'ramen', 'pork', 'beefGrill', 'beefSteak', 'beefShabu', 'dumpling'];
+  var ITEM_ORDER = ['tteok', 'tteokbokki', 'rice', 'somen', 'pasta', 'ramen', 'pork', 'beefGrill', 'beefSteak', 'beefShabu', 'dumpling'];
+
+  // 떡볶이 물: (1인 물 × 인원) + 기본 물. 인원 = 어른 + 아이 × KID_HEAD. 먹는 양 배율은 안 넣어요.
+  // 이 식은 블로그 초안 표 1~4인분과 같고, 6·8인분은 표의 위쪽 끝(1.2L·1.6L)보다 식을 따라 1,250·1,650ml로 해요.
+  var TB_WATER = { per: [150, 200], base: 50 };
+  var TB_TYPES = [
+    { key: 'rice', label: '쌀떡', hint: '굳었으면 찬물에 10분쯤 불린 뒤 넣어 주세요.' },
+    { key: 'wheat', label: '밀떡', hint: '국물이 빨리 걸쭉해져서 물을 10% 더 잡아요.' }
+  ];
+  // 밀떡 물 +10%, 어묵 1장 +50ml, 라면사리 1개 +200ml: 모두 블로그 기준 (확인 필요)
+  //   라면사리: 레시피 후기에 "면 추가하며 물 200ml 더" 정도만 있고, 사리면 봉지(농심 사리면 110g 등)에 떡볶이용 물 표기는 못 찾음.
+  var TB_WHEAT = { r: 1.1, src: ['blog'], check: '밀떡이면 물 10% 더하기는 블로그 기준이에요' };
+  var TB_FISHCAKE = { ml: 50, src: ['blog'], check: '어묵 사각 1장당 물 50ml는 블로그 기준이에요' };
+  var TB_SARI = { ml: 200, src: ['blog'], check: '라면사리 1개당 물 200ml는 레시피 후기 값뿐이라 사리면 봉지 조리법으로 다시 확인해야 해요' };
+  function tbWater(heads, wheat, fishcake, sari) {
+    var r = wheat ? TB_WHEAT.r : 1;
+    var before = [(TB_WATER.per[0] * heads + TB_WATER.base) * r, (TB_WATER.per[1] * heads + TB_WATER.base) * r];
+    var add = fishcake * TB_FISHCAKE.ml + sari * TB_SARI.ml;
+    return { before: before, add: add, after: [before[0] + add, before[1] + add] };
+  }
 
   // 만두 종류별 1개 무게 (모두 확인 필요)
   //  - 왕교자 28~35g: 35g은 업소용 표기 1.05kg(35g×30개)로 확인. 28g 하한과 가정용(비비고 등) 개수는 못 찾음.
@@ -455,10 +520,21 @@
       thick: thickOf(p.get('thick')) ? p.get('thick') : THICK_DEFAULT,
       type: keyOf(DUMPLING_TYPES, p.get('type')) ? p.get('type') : 'wang',
       dish: keyOf(DUMPLING_DISHES, p.get('dish')) ? p.get('dish') : 'steam',
-      piece: parsePos(p.get('piece'), 500)
+      piece: parsePos(p.get('piece'), 500),
+      // 떡볶이떡: type 은 만두와 같은 이름을 써요 (item=tteokbokki 일 때 wheat|rice)
+      tbType: p.get('type') === 'wheat' ? 'wheat' : 'rice',
+      fishcake: parseIntIn(p.get('fishcake'), 0, 20, 0),
+      sari: parseIntIn(p.get('ramen'), 0, 10, 0)
     };
   }
   function toQuery(st) {
+    if (st.item === 'tteokbokki') {
+      var t = 'item=tteokbokki&people=' + st.people + '&kids=' + st.kids + '&size=' + st.size +
+        '&type=' + st.tbType + '&fishcake=' + st.fishcake + '&ramen=' + st.sari;
+      if (st.have) t += '&have=' + st.have;
+      if (st.pack) t += '&pack=' + st.pack;
+      return '?' + t;
+    }
     if (st.item === 'dumpling') {
       var d = 'item=dumpling&type=' + st.type + '&dish=' + st.dish +
         '&people=' + st.people + '&kids=' + st.kids + '&size=' + st.size;
@@ -539,6 +615,7 @@
       if (entry.check && out.checks.indexOf(entry.check) < 0) out.checks.push(entry.check);
     }
     if (it.dumpling) return computeDumpling(st, it, mult, meals, out, use);
+    if (it.tteokbokki) return computeTteokbokki(st, it, mult, heads, out, use);
     use(it.serving);
     if (st.size !== 'normal') use(SIZE_CHECK);
     if (st.kids > 0) use(KID);
@@ -681,6 +758,73 @@
     return out;
   }
 
+  // 떡볶이떡: 떡 g → 봉지 → 물 (사리 전·후)
+  // ml 값(10ml 단위)을 L로 (예: 950 → 0.95)
+  function liter2(x) { return String(Math.round(x / 10) / 100); }
+  function fmtMl(a, b) {
+    var t = fmtRange(a, b, 'ml');
+    if (b >= 1000) t += ' <small>(' + (liter2(a) === liter2(b) ? liter2(a) : liter2(a) + '~' + liter2(b)) + 'L)</small>';
+    return t;
+  }
+  function computeTteokbokki(st, it, mult, heads, out, use) {
+    var s = it.serving.d;
+    var tp = keyOf(TB_TYPES, st.tbType) || TB_TYPES[0];
+    use(it.serving);
+    if (st.size !== 'normal') use(SIZE_CHECK);
+    if (st.kids > 0) use(KID);
+
+    var raw = needRange(s, mult, st.people, st.kids);
+    out.tbType = tp;
+    out.rawNeed = raw;
+    out.need = [round10(raw[0]), round10(raw[1])];
+    out.needText = fmtRange(out.need[0], out.need[1], 'g');
+    if (out.need[1] >= 1000) out.kgText = fmtKg(out.need[0], out.need[1]);
+    var rawStr = fmtRaw(raw[0], raw[1]) + 'g';
+    out.rawText = rawStr === out.needText ? '' : '반올림 전 ' + rawStr;
+
+    // 봉지
+    var bag = st.pack || it.pack.def;
+    out.bag = bag;
+    out.bags = Math.ceil(raw[1] / bag - 1e-9);
+    out.perBag = [Math.floor(bag / s[1] + 1e-9), Math.floor(bag / s[0] + 1e-9)];
+    out.packText = out.bags + '봉지';
+    out.packSub = '1봉지 ' + comma(bag) + 'g' + (st.pack ? '' : '(기본값)') + ' · 1봉지로 ' + fmtRange(out.perBag[0], out.perBag[1], '인분');
+
+    // 물
+    use(it.water);
+    if (tp.key === 'wheat') use(TB_WHEAT);
+    if (st.fishcake > 0) use(TB_FISHCAKE);
+    if (st.sari > 0) use(TB_SARI);
+    var w = tbWater(heads, tp.key === 'wheat', st.fishcake, st.sari);
+    out.water = w;
+    out.waterBefore = [round10(w.before[0]), round10(w.before[1])];
+    out.waterAfter = [round10(w.after[0]), round10(w.after[1])];
+    out.waterBeforeText = fmtMl(out.waterBefore[0], out.waterBefore[1]);
+    out.waterAfterText = fmtMl(out.waterAfter[0], out.waterAfter[1]);
+    var bStr = fmtRaw(w.before[0], w.before[1]) + 'ml';
+    out.waterBeforeRaw = bStr === fmtRange(out.waterBefore[0], out.waterBefore[1], 'ml') ? '' : '반올림 전 ' + bStr;
+    var aStr = fmtRaw(w.after[0], w.after[1]) + 'ml';
+    out.waterAfterRaw = aStr === fmtRange(out.waterAfter[0], out.waterAfter[1], 'ml') ? '' : '반올림 전 ' + aStr;
+    var parts = [];
+    if (st.fishcake > 0) parts.push('어묵 ' + st.fishcake + '장 +' + comma(st.fishcake * TB_FISHCAKE.ml) + 'ml');
+    if (st.sari > 0) parts.push('라면사리 ' + st.sari + '개 +' + comma(st.sari * TB_SARI.ml) + 'ml');
+    out.addText = parts.join(' · ');
+    out.tips = ['처음엔 적은 쪽으로 잡고, 졸면 50ml씩 더해 주세요.'];
+    if (tp.key === 'rice') out.tips.push('쌀떡이 굳었으면 찬물에 10분쯤 불린 뒤 넣어 주세요.');
+    if (st.sari > 0) out.tips.push('라면사리는 마지막 2~3분에 넣어야 국물이 남아요.');
+
+    // 가진 떡 → 몇 인분, 지금 인원에 모자라는 양
+    if (st.have) {
+      out.have = { servings: [Math.floor(st.have / s[1] + 1e-9), Math.floor(st.have / s[0] + 1e-9)] };
+      out.haveServ = fmtRange(out.have.servings[0], out.have.servings[1], '인분');
+      out.short = [round10(Math.max(0, out.need[0] - st.have)), round10(Math.max(0, out.need[1] - st.have))];
+      if (out.short[1] === 0) out.shortText = '지금 인원엔 충분해요.';
+      else if (out.short[0] === 0) out.shortText = '넉넉히 하려면 ' + comma(out.short[1]) + 'g 더 있으면 돼요.';
+      else out.shortText = fmtRange(out.short[0], out.short[1], 'g') + ' 더 필요해요.';
+    }
+    return out;
+  }
+
   function cellRange(e, unit) {
     if (!e) return '—';
     if (!e.d) return '?';
@@ -706,9 +850,12 @@
     chips($('thick'), 'thick', THICKS, st.thick);
     chips($('type'), 'type', DUMPLING_TYPES, st.type);
     chips($('dish'), 'dish', DUMPLING_DISHES, st.dish);
+    chips($('tbtype'), 'tbtype', TB_TYPES, st.tbType);
 
     $('people').value = st.people;
     $('kids').value = st.kids;
+    $('fishcake').value = st.fishcake;
+    $('sari').value = st.sari;
     if (st.piece) $('piece').value = st.piece;
     if (st.have) $('have').value = st.have;
     if (st.meals) $('meals').value = st.meals;
@@ -733,6 +880,8 @@
       st.meals = parseIntIn($('meals').value, 1, 10, null);
       st.pack = parsePos($('pack').value, 100000);
       st.piece = parsePos($('piece').value, 500);
+      st.fishcake = $('fishcake').value.trim() === '' ? 0 : parseIntIn($('fishcake').value, 0, 20, st.fishcake);
+      st.sari = $('sari').value.trim() === '' ? 0 : parseIntIn($('sari').value, 0, 10, st.sari);
     }
 
     function render() {
@@ -742,7 +891,11 @@
       // 입력 칸 안내 (품목에 따라)
       $('have-unit').textContent = it.haveUnit || it.unit;
       $('have-label').textContent = st.item === 'ramen' ? '가진 개수' : '가진 양';
-      $('have').placeholder = st.item === 'ramen' ? '예: 5' : (st.item === 'rice' ? '예: 10000' : '예: 1000');
+      $('have').placeholder = st.item === 'ramen' ? '예: 5' : (st.item === 'rice' ? '예: 10000' : (it.tteokbokki ? '예: 500' : '예: 1000'));
+      $('meals-field').hidden = !!it.tteokbokki;
+      $('more-summary').textContent = it.tteokbokki ? '가진 떡으로 몇 인분인지 보기 (선택)' : '가진 양으로 며칠 먹는지 보기 (선택)';
+      $('tb-fields').hidden = !it.tteokbokki;
+      if (it.tteokbokki) $('tbtype-note').textContent = r.tbType.hint;
       $('meals').placeholder = String(it.mealsDefault || 1);
       $('pack-field').hidden = !(it.pack && it.pack.input);
       $('pack-label').textContent = '1' + (it.pack && it.pack.label ? it.pack.label : '묶음') + ' 무게';
@@ -761,7 +914,7 @@
       }
 
       $('r-label').textContent = (it.unit === '개' ? '필요한 개수' : '필요한 양') + ' · ' +
-        (it.dumpling ? r.type.label + ' ' + r.dish.label : it.name);
+        (it.dumpling ? r.type.label + ' ' + r.dish.label : (it.tteokbokki ? it.name + '(' + r.tbType.label + ')' : it.name));
       $('r-need').innerHTML = r.needText + ((it.dumpling ? r.checks.length : it.serving.check) ? '<small style="font-size:1rem">*</small>' : '') +
         (!it.dumpling && r.kgText ? ' <small style="font-size:1.2rem">(' + r.kgText + ')</small>' : '');
       if (it.dumpling) {
@@ -787,7 +940,23 @@
       $('r-mix').innerHTML = r.mixText ? r.mixText.join('<br>') + '<small><br>총량은 그대로, 목살을 먼저 불판에 올려 주세요.</small>' : '';
 
       $('row-water').hidden = !it.water;
-      if (it.water) {
+      if (it.tteokbokki) {
+        $('r-water-label').textContent = it.water.label;
+        var wh;
+        if (r.addText) {
+          wh = '사리 넣기 전 <strong>' + r.waterBeforeText + '</strong>' + tag(it.water) +
+            (r.waterBeforeRaw ? '<br><small>' + r.waterBeforeRaw + '</small>' : '') +
+            '<br>사리 넣은 뒤 <strong>' + r.waterAfterText + '</strong>' +
+            '<br><small>' + r.addText + (r.waterAfterRaw ? ' · ' + r.waterAfterRaw : '') + '</small>';
+        } else {
+          wh = '사리 없이 <strong>' + r.waterBeforeText + '</strong>' + tag(it.water) +
+            (r.waterBeforeRaw ? '<br><small>' + r.waterBeforeRaw + '</small>' : '') +
+            '<br><small>어묵·라면사리를 넣으면 그만큼 늘려요.</small>';
+        }
+        if (r.tbType.key === 'wheat') wh += '<br><small>밀떡이라 물 × 1.1</small>' + tag(TB_WHEAT);
+        wh += r.tips.map(function (t) { return '<span class="note">' + t + '</span>'; }).join('');
+        $('r-water').innerHTML = wh;
+      } else if (it.water) {
         $('r-water-label').textContent = it.water.label;
         var html = '<strong>' + r.waterText + '</strong>' + tag(it.water);
         if (r.waterNote) html += '<span class="note">' + r.waterNote + '</span>';
@@ -796,7 +965,10 @@
       }
 
       $('row-have').hidden = !r.have;
-      if (r.have) {
+      if (r.have && it.tteokbokki) {
+        $('r-have').innerHTML = '<strong>' + r.haveServ + '</strong> · ' + r.shortText +
+          '<br><small>' + comma(st.have) + 'g 기준, 1인분 ' + fmtRange(it.serving.d[0], it.serving.d[1], 'g') + '</small>';
+      } else if (r.have) {
         var hv = st.item === 'ramen' ? st.have + '개' : comma(st.have) + 'g';
         var h = '<strong>' + r.haveServ + '</strong> · 하루 ' + r.meals + '끼면 <strong>' + r.haveDays + '</strong>';
         if (r.haveMonths) h += ' (' + r.haveMonths + ')';
@@ -836,13 +1008,16 @@
       if (t.name === 'thick') st.thick = t.value;
       if (t.name === 'type') st.type = t.value;
       if (t.name === 'dish') st.dish = t.value;
+      if (t.name === 'tbtype') st.tbType = t.value;
       render();
     });
-    ['people', 'kids', 'have', 'meals', 'pack', 'piece'].forEach(function (id) {
+    ['people', 'kids', 'have', 'meals', 'pack', 'piece', 'fishcake', 'sari'].forEach(function (id) {
       $(id).addEventListener('input', function () { readInputs(); render(); });
       $(id).addEventListener('blur', function () {
         if (id === 'people') $('people').value = st.people;
         if (id === 'kids') $('kids').value = st.kids;
+        if (id === 'fishcake') $('fishcake').value = st.fishcake;
+        if (id === 'sari') $('sari').value = st.sari;
       });
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-step]'), function (b) {
@@ -851,6 +1026,8 @@
         var d = Number(b.getAttribute('data-d'));
         if (id === 'people') st.people = Math.min(50, Math.max(1, st.people + d));
         if (id === 'kids') st.kids = Math.min(20, Math.max(0, st.kids + d));
+        if (id === 'fishcake') st.fishcake = Math.min(20, Math.max(0, st.fishcake + d));
+        if (id === 'sari') st.sari = Math.min(10, Math.max(0, st.sari + d));
         $(id).value = st[id];
         render();
       });
