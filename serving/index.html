@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>1인분 양 계산기 | 떡국떡·쌀·소면·파스타·라면 몇 g? | 요리 계산기</title>
-  <meta name="description" content="떡국떡, 쌀, 소면, 파스타, 라면을 몇 명이 먹을지 넣으면 사야 할 양과 물·육수 양을 바로 알려드려요. 가진 양으로 몇 인분, 며칠 먹는지도 계산해요.">
+  <title>1인분 양 계산기 | 떡국떡·쌀·소면·파스타·라면·삼겹살 몇 g? | 요리 계산기</title>
+  <meta name="description" content="떡국떡, 쌀, 소면, 파스타, 라면, 삼겹살을 몇 명이 먹을지 넣으면 사야 할 양과 물·육수 양을 바로 알려드려요. 삼겹살은 인원별 몇 kg, 목살 섞는 양도 보여드려요.">
   <link rel="stylesheet" href="../style.css">
   <script src="../blog.js"></script>
   <style>
@@ -76,7 +76,8 @@
     <section class="card form-card">
       <div class="field">
         <span class="field-title" id="t-item">품목</span>
-        <div class="choices grid5" id="item" role="radiogroup" aria-labelledby="t-item"></div>
+        <div class="choices grid3" id="item" role="radiogroup" aria-labelledby="t-item"></div>
+        <p class="hint" id="item-note" hidden></p>
       </div>
       <div class="row2">
         <div class="field">
@@ -106,7 +107,7 @@
             <input type="text" id="pack" inputmode="decimal" autocomplete="off" placeholder="포장 뒷면 확인">
             <span class="unit">g</span>
           </div>
-          <p class="hint">넣으면 몇 묶음 사야 하는지 보여드려요.</p>
+          <p class="hint" id="pack-hint">넣으면 몇 묶음 사야 하는지 보여드려요.</p>
         </div>
       <details class="more" id="more">
         <summary>가진 양으로 며칠 먹는지 보기 (선택)</summary>
@@ -138,6 +139,7 @@
       <div class="result-raw" id="r-raw"></div>
       <ul class="res-rows">
         <li id="row-pack"><b>사야 할 것</b><span id="r-pack"></span></li>
+        <li id="row-mix" hidden><b>목살 섞기</b><span id="r-mix"></span></li>
         <li id="row-water"><b id="r-water-label">물·육수</b><span id="r-water"></span></li>
         <li id="row-have"><b>가진 양</b><span id="r-have"></span></li>
       </ul>
@@ -157,7 +159,9 @@
         <li>가진 양으로 몇 인분 = 가진 양 ÷ 1인분(큰 쪽~작은 쪽), 내림. 먹는 양 배율은 넣지 않아요.</li>
         <li>며칠 = 몇 인분 ÷ ((어른 + 아이 × 0.6) × 하루 끼니 수), 내림. 30일 이상이면 개월(30일 = 1개월)도 함께 보여드려요.</li>
         <li>떡국 육수 = 1인분 육수 × (어른 + 아이 × 0.6) / 라면 물 = 1개 물 × 개수</li>
-        <li>1인분이 범위라서 결과도 범위로 보여드려요. 무게는 10g 단위로 반올림해 크게, 반올림 전 값은 작게 보여드려요.</li>
+        <li>삼겹살 목살 섞기: 삼겹살 = 필요량(반올림한 값) × 0.5(반반) 또는 0.7(7:3), 10g 반올림 / 목살 = 필요량 − 삼겹살. 총량은 그대로예요.</li>
+        <li>삼겹살 1인분 200~250g <b>*</b>은 집에서 구워 먹는 양으로 잡은 블로그 기준이에요. 식당 1인분 표기는 150~200g 정도예요(외식 기사). 밥·라면을 곁들일 때는 '적게'(1인 160~200g)를 쓰면 돼요.</li>
+        <li>1인분이 범위라서 결과도 범위로 보여드려요. 무게는 10g 단위로 반올림해 크게, 반올림 전 값은 작게 보여드려요. 삼겹살은 1kg 이상이면 kg도 함께 보여드려요.</li>
       </ul>
       <h2 style="margin-top:14px">품목별 기준 값</h2>
       <table>
@@ -188,6 +192,9 @@
     pkgRamen: { name: '라면 봉지 조리법: 농심 신라면 물 550ml, 오뚜기 진라면 물 500ml', short: '봉지 조리법' },
     ramenMulti: { name: '라면 여러 개 물 양: 농심 공식 블로그(2010) 2개 880ml·3개 1,400ml·4개 1,800ml, 오뚜기 진라면 매운맛 2개 850ml (더팩트 2025년 1월, 비즈워치 2021년 5월 보도로 확인)', short: '제조사 옛 표기' },
     kostat: { name: '국가데이터처(옛 통계청) 「2025년 양곡소비량조사」 1인당 하루 쌀 소비량 147.7g (2026년 1월 발표)', short: '양곡소비량조사' },
+    meatShop: { name: '식당 삼겹살 1인분 중량 보도: 조선비즈 서울 종로 고깃집 20곳 조사(160g 11곳·150g 7곳·200g 2곳), 인사이트 2026년 7월 “150~180g이 표준”', short: '외식 기사' },
+    meatPrice: { name: '보건복지부 식품위생법 시행규칙 개정: 음식점 고기 가격 100g당 표시, 2013년 1월 1일 시행 (1인분 중량·가격은 함께 적을 수 있음)', short: '복지부' },
+    mfdsMeat: { name: '식약처 「식품 등의 표시기준」 1회 섭취참고량 식육가공품 및 포장육 중 기타식육 60g (영양표시용 값이라 구워 먹는 1인분으로 쓰지 않아요)', short: '식약처' },
     blog: { name: '블로그 프로젝트 기준 값 (공식 출처 확인 전)', short: '블로그 기준' }
   };
 
@@ -238,9 +245,26 @@
       serving: { d: [1, 1], src: [] },
       water: { label: '물', d: [500, 550], src: ['pkgRamen'], show: 'ml' },
       pack: null
+    },
+    pork: {
+      name: '삼겹살', emoji: '🥓', unit: 'g', showKg: true, mix: true,
+      // 집에서 구워 먹는 1인분 200~250g: 공식 출처 못 찾음 (블로그 기준, 확인 필요).
+      // 참고 범위: 식당 1인분 표기 150~200g (조선비즈 종로 20곳: 150g 7·160g 11·200g 2곳, 인사이트 2026.7 150~180g).
+      // 참고: 식약처 1회 섭취참고량 '기타식육' 60g은 영양표시용이라 쓰지 않아요.
+      // 2013.1.1부터 음식점 고기는 100g당 가격 표시 (보건복지부) → 식당 1인분 g 표기의 배경.
+      serving: { d: [200, 250], src: ['blog'], check: '집에서 구워 먹는 1인분 200~250g은 공식 출처를 찾지 못했어요' },
+      note: '식당 1인분 표기는 150~200g 정도라 집에서는 조금 넉넉히 잡았어요. 밥·라면을 곁들이면 \'적게\'(1인 160~200g)를 골라 주세요.',
+      water: null,
+      pack: { input: true, label: '팩' }
     }
   };
-  var ITEM_ORDER = ['tteok', 'rice', 'somen', 'pasta', 'ramen'];
+  var ITEM_ORDER = ['tteok', 'rice', 'somen', 'pasta', 'ramen', 'pork'];
+
+  // 목살 섞는 비율 (삼겹살 몫). 총량은 그대로 두고 나누기만 해요.
+  var MIX = [
+    { label: '반반', r: 0.5 },
+    { label: '7:3', r: 0.7 }
+  ];
 
   // 라면 여러 개 물 양 (제조사 옛 표기). 5개 이상은 자료 없음 → d: null
   var RAMEN_MULTI = {
@@ -293,6 +317,17 @@
   function fmtRaw(a, b) {
     var fa = trim1(a), fb = trim1(b);
     return fa === fb ? comma(fa) : comma(fa) + '~' + comma(fb);
+  }
+  // 10g 단위로 반올림된 g 값을 kg로 (예: 1250 → 1.25)
+  function kg(x) { return String(Math.round(x / 10) / 100); }
+  function fmtKg(a, b) {
+    var ka = kg(a), kb = kg(b);
+    return ka === kb ? ka + 'kg' : ka + '~' + kb + 'kg';
+  }
+  // 목살 섞기: 삼겹살 = round10(총량 × r), 목살 = 총량 − 삼겹살
+  function mixSplit(need, r) {
+    var p = [round10(need[0] * r), round10(need[1] * r)];
+    return { pork: p, neck: [need[0] - p[0], need[1] - p[1]] };
   }
   function fmtLiters(a, b) {
     var la = trim1(a / 1000), lb = trim1(b / 1000);
@@ -347,6 +382,13 @@
     } else {
       out.need = [round10(raw[0]), round10(raw[1])];
       out.needText = fmtRange(out.need[0], out.need[1], 'g');
+      if (it.showKg && out.need[1] >= 1000) out.kgText = fmtKg(out.need[0], out.need[1]);
+      if (it.mix) {
+        out.mixText = MIX.map(function (m) {
+          var s = mixSplit(out.need, m.r);
+          return m.label + ': 삼겹살 ' + fmtRange(s.pork[0], s.pork[1], 'g') + ' + 목살 ' + fmtRange(s.neck[0], s.neck[1], 'g');
+        });
+      }
     }
     var rawStr = fmtRaw(raw[0], raw[1]) + it.unit;
     out.rawText = rawStr === out.needText ? '' : '반올림 전 ' + rawStr;
@@ -465,13 +507,20 @@
       $('meals').placeholder = String(it.mealsDefault || 1);
       $('pack-field').hidden = !(it.pack && it.pack.input);
       $('pack-label').textContent = '1' + (it.pack && it.pack.label ? it.pack.label : '묶음') + ' 무게';
+      $('pack-hint').textContent = '넣으면 몇 ' + (it.pack && it.pack.label ? it.pack.label : '묶음') + ' 사야 하는지 보여드려요.';
+      $('item-note').hidden = !it.note;
+      $('item-note').textContent = it.note || '';
 
       $('r-label').textContent = (st.item === 'ramen' ? '필요한 개수' : '필요한 양') + ' · ' + it.name;
-      $('r-need').innerHTML = r.needText + (it.serving.check ? '<small style="font-size:1rem">*</small>' : '');
+      $('r-need').innerHTML = r.needText + (it.serving.check ? '<small style="font-size:1rem">*</small>' : '') +
+        (r.kgText ? ' <small style="font-size:1.2rem">(' + r.kgText + ')</small>' : '');
       $('r-raw').innerHTML = (r.rawText ? r.rawText + ' · ' : '') + '1인분 ' + cellRange(it.serving, it.unit).replace('*', '') + tag(it.serving);
 
       $('row-pack').hidden = !r.packText;
       $('r-pack').innerHTML = r.packText ? '<strong>' + r.packText + '</strong>' : '';
+
+      $('row-mix').hidden = !r.mixText;
+      $('r-mix').innerHTML = r.mixText ? r.mixText.join('<br>') + '<small><br>총량은 그대로, 목살을 먼저 불판에 올려 주세요.</small>' : '';
 
       $('row-water').hidden = !it.water;
       if (it.water) {
