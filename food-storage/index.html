@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>식재료 보관 기한 계산기 | 귤·딸기·사과·배·굴·유자청 | 요리 계산기</title>
-  <meta name="description" content="귤, 딸기, 사과, 배, 굴, 유자청을 실온·냉장·김치냉장고·냉동 중 어디에 두는지 고르면 언제까지 먹으면 좋은지 날짜로 바로 알려드려요. 기준 출처도 함께 보여드려요.">
+  <title>식재료 보관 기한 계산기 | 귤·딸기·사과·배·굴·유자청·익힌 닭가슴살 | 요리 계산기</title>
+  <meta name="description" content="귤, 딸기, 사과, 배, 굴, 유자청, 삶은 닭가슴살을 실온·냉장·김치냉장고·냉동 중 어디에 두는지 고르면 언제까지 먹으면 좋은지 날짜로 바로 알려드려요. 기준 출처도 함께 보여드려요.">
   <link rel="stylesheet" href="../style.css">
   <script src="../blog.js"></script>
   <style>
@@ -112,10 +112,11 @@
     <section class="card basis">
       <h2>계산 기준</h2>
       <ul>
-        <li>쓴 식: 먹기 좋은 날짜 = 기준일(구입일·만든 날짜) + 품목·보관 방법·상태별 기준 일수 (최소~최대)</li>
+        <li>쓴 식: 먹기 좋은 날짜 = 기준일(구입일·만든 날짜·삶은 날짜) + 품목·보관 방법·상태별 기준 일수 (최소~최대)</li>
         <li>씻었으면: 통째 범위의 짧은 쪽 일수만 써요. 출처 자료는 대부분 씻지 않은 상태 기준이라 <b>확인 필요</b>로 표시해요.</li>
         <li>손질했으면(껍질 깎음·자름): 출처 자료에 손질한 과일의 냉장·실온 기간이 없어 날짜를 내지 않아요. 냉동은 통째 범위의 짧은 쪽을 써요. 굴은 ‘깐 굴’ 값을 따로 써요.</li>
         <li>일수 환산: 1주 = 7일, 1개월 = 30일. 원자료 표기는 결과 아래 작은 글씨로 보여드려요.</li>
+        <li>익힌 닭가슴살: 조리한 음식은 2시간 안에(32℃가 넘으면 1시간 안에) 냉장해야 해서 실온 기간은 내지 않아요(USDA FSIS). 냉장 3~4일, 냉동 2~6개월은 FoodSafety.gov 값이에요. USDA FoodKeeper의 익힌 닭 냉동 값(4개월)도 이 범위 안이에요. 냉동 기간은 맛·식감 기준이에요.</li>
         <li>김치냉장고: 기간 자료를 찾지 못해 냉장 값을 쓰고 <b>확인 필요</b>로 표시해요. 온도는 농촌진흥청 품목별 적정 저장 온도를 따라요.</li>
         <li>포장에 소비기한·유통기한이 적혀 있으면 그 날짜가 먼저예요. 냄새·곰팡이·물러짐이 보이면 날짜와 상관없이 먹지 마세요.</li>
       </ul>
@@ -151,14 +152,18 @@
     kfc: '식품의약품안전처 식품공전 보존 및 유통기준 (생식용 굴)',
     mfds: '식품의약품안전처 「안전하게 굴 먹는 법」 카드뉴스 (2024년 11월)',
     illinois: 'University of Illinois Extension 「Small Fruits: Handling & Care」',
-    wadoh: 'Washington State Department of Health 「Shellfish Handling, Storing, and Cooking」'
+    wadoh: 'Washington State Department of Health 「Shellfish Handling, Storing, and Cooking」',
+    fsis: 'USDA FSIS 「Leftovers and Food Safety」 (미국 농무부 식품안전검사청)',
+    fsisTemp: 'USDA FSIS 「Safe Minimum Internal Temperature Chart」 (가금류·남은 음식 165°F = 74℃)',
+    mfdsCook: '식품의약품안전처 「대량조리음식 식중독 주의요령」 (여름철 식중독 예방 홍보자료)'
   };
 
   // 결과 카드에 붙이는 짧은 출처 이름
   var SHORT = {
     fk: 'USDA FoodKeeper', fsgov: 'FoodSafety.gov', rdaTemp: '농촌진흥청', rdaHome: '농촌진흥청',
     rdaStraw: '농촌진흥청', rdaYuja: '농촌진흥청', kfc: '식품공전', mfds: '식약처',
-    illinois: '일리노이대 Extension', wadoh: '미 워싱턴주 보건부'
+    illinois: '일리노이대 Extension', wadoh: '미 워싱턴주 보건부',
+    fsis: 'USDA FSIS', fsisTemp: 'USDA FSIS', mfdsCook: '식약처'
   };
 
   var METHODS = [
@@ -317,10 +322,41 @@
         { t: '덜어낼 때는 물기 없는 깨끗한 숟가락을 쓰고, 거품·곰팡이가 보이면 먹지 마세요.', check: '유자청 전용 공식 보관 안내는 확인 필요' }
       ],
       warn: null
+    },
+
+    chickenCooked: {
+      name: '익힌 닭가슴살', emoji: '🍗', dateLabel: '삶은 날짜',
+      single: true,
+      singleLabel: '익힘', // 전체 기준표의 상태 칸 글자
+      stateHint: '삶거나 익힌 닭가슴살 하나로 계산해요',
+      extraSrc: ['fsisTemp'], // 주의 문구의 74℃(165°F) 근거
+      whole: {
+        // USDA FSIS "Leftovers and Food Safety": 조리 후 2시간 안에 냉장, 90°F(약 32℃) 넘으면 1시간
+        //   → 실온 '보관' 기간은 없음
+        room: { no: '익힌 닭은 2시간 안에(32℃가 넘으면 1시간 안에) 냉장해야 해요', raw: 'Refrigerate within 2 hours (1 hour above 90°F)', src: 'fsis' },
+        // FoodSafety.gov Cold Food Storage Chart, Leftovers "Cooked meat or poultry": Refrigerator 3–4 days
+        //   USDA FoodKeeper 익힌 닭(Chicken, cooked/fried)도 3–4일, FSIS Leftovers도 "4일 안에"로 같아요
+        fridge: { d: [3, 4], raw: '3~4일 (Cooked meat or poultry, 냉장)', src: 'fsgov' },
+        kimchi: { d: [3, 4], raw: '냉장 값 3~4일', src: 'fsgov', check: KIMCHI_CHECK },
+        // FoodSafety.gov 같은 표 Freezer: 2–6 months (품질 기준, 0°F 이하에선 안전은 유지)
+        //   USDA FoodKeeper 익힌 닭: Freezer 4 months / 옛 FoodSafety.gov·FDA 표 cooked poultry dishes 4–6 months
+        //   → 출처마다 2~6개월 사이에서 달라요. 범위가 넓은 FoodSafety.gov 값을 고르고 원자료를 표시해요
+        freezer: { d: [60, 180], raw: '2~6개월 (Cooked meat or poultry, 냉동·품질 기준)', src: 'fsgov' }
+      },
+      temp: {},
+      tips: [
+        // FSIS: 얕은 용기에 나눠 담아 빨리 식히고 2시간 안에 냉장
+        { t: '한 끼씩 얕은 밀폐 용기에 나눠 담고, 삶은 뒤 2시간 안에 냉장·냉동해요.', src: 'fsis' },
+        // 식약처: 여러 용기에 나눠 담기, 찬물·얼음 채운 싱크대에 올려 빨리 식히기
+        { t: '많이 삶았으면 여러 그릇에 나눠 빨리 식혀요.', src: 'mfdsCook' }
+      ],
+      // FSIS Leftovers: 냉장실 해동, 남은 음식은 165°F까지 데우기 / Safe Minimum Internal Temperature: 가금류·남은 음식 165°F
+      //   참고: FSIS는 냉장실에서 해동한 음식은 다시 얼려도 된다고 해요(품질은 떨어짐). 그래서 '재냉동 금지'로 쓰지 않아요
+      warn: { t: '해동은 실온 말고 냉장실에서 하고, 데울 때 속까지 74℃(165°F)가 되게 해요.', src: 'fsis' }
     }
   };
 
-  var ITEM_ORDER = ['gyul', 'strawberry', 'apple', 'pear', 'oyster', 'yuja'];
+  var ITEM_ORDER = ['gyul', 'strawberry', 'apple', 'pear', 'oyster', 'yuja', 'chickenCooked'];
   var WEEK = ['일', '월', '화', '수', '목', '금', '토'];
 
   // "2026-12-03" → 로컬 자정 Date (new Date("2026-12-03")는 UTC로 읽혀서 쓰지 않아요)
@@ -410,6 +446,7 @@
     Object.keys(item.temp).forEach(function (m) { if (item.temp[m].src) keys[item.temp[m].src] = 1; });
     item.tips.forEach(function (t) { if (t.src) keys[t.src] = 1; });
     if (item.warn && item.warn.src) keys[item.warn.src] = 1;
+    (item.extraSrc || []).forEach(function (k) { keys[k] = 1; });
     keys.fsgov = 1; // 냉장 4℃ / 냉동 -18℃ 기본 온도
     return Object.keys(keys);
   }
@@ -453,7 +490,7 @@
 
     function render() {
       var item = ITEMS[state.item];
-      // 상태 선택: 유자청은 하나뿐
+      // 상태 선택: 유자청·익힌 닭가슴살은 하나뿐
       var single = !!item.single;
       Array.prototype.forEach.call($('state').querySelectorAll('input'), function (inp) {
         inp.disabled = single;
@@ -513,7 +550,7 @@
       var rows = [];
       ITEM_ORDER.forEach(function (k) {
         var it = ITEMS[k];
-        var states = it.single ? [{ key: 'whole', label: '병' }] : STATES;
+        var states = it.single ? [{ key: 'whole', label: it.singleLabel || '병' }] : STATES;
         states.forEach(function (s) {
           rows.push('<tr><td>' + it.name + ' ' + s.label + '</td>' + METHODS.map(function (m) {
             return '<td>' + cellText(pickEntry(it, m.key, s.key)) + '</td>';
