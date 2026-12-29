@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>달걀 삶기 시간 계산기 | 달걀 반숙 시간·계란 완숙 몇 분? 냉장·실온, 왕란·특란별 | 요리 계산기</title>
+  <meta name="description" content="달걀 온도(냉장·실온), 크기(왕란·특란·대란·중란·소란 또는 무게), 원하는 노른자 상태를 고르면 끓는 물에 몇 분 삶으면 되는지 30초 단위로 바로 알려드려요. 흐르는 반숙·촉촉한 반숙·거의 굳은 반숙·완숙과 찬물에 담글 시간, 어울리는 요리도 함께 보여드려요.">
+  <link rel="stylesheet" href="../style.css">
+  <script src="../blog.js"></script>
+  <style>
+    /* 이 페이지 전용 */
+    [hidden] { display: none !important; }
+    h1 { font-size: 1.35rem; margin-top: 4px; }
+    .lead { margin-bottom: 12px; font-size: 15px; }
+    .form-card { padding: 14px; margin-bottom: 12px; }
+    .form-card .field { margin-bottom: 10px; }
+    .form-card .field:last-child { margin-bottom: 0; }
+    .form-card .field-title { font-size: 15px; margin-bottom: 4px; }
+    .choices.grid1, .choices.grid2, .choices.grid3 { display: grid; gap: 6px; }
+    .choices.grid1 { grid-template-columns: 1fr; }
+    .choices.grid2 { grid-template-columns: repeat(2, 1fr); }
+    .choices.grid3 { grid-template-columns: repeat(3, 1fr); }
+    .choices.grid1 span, .choices.grid2 span, .choices.grid3 span {
+      width: 100%; justify-content: center; min-height: 48px; flex-direction: column;
+      padding: 2px; font-size: 15px; text-align: center; line-height: 1.2;
+    }
+    .choices small { display: block; font-size: 11px; font-weight: 600; }
+    .choices.off input:checked + span { border-color: var(--line); background: var(--bg); color: var(--muted); }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .stepper { display: grid; grid-template-columns: 48px 1fr 48px; gap: 4px; align-items: center; }
+    .stepper input { text-align: center; padding: 0 4px; min-height: 48px; }
+    .btn {
+      min-height: 48px; padding: 0 12px; font: inherit; font-weight: 600;
+      color: var(--accent); background: var(--surface);
+      border: 2px solid var(--accent); border-radius: 12px; cursor: pointer;
+    }
+    .btn.ghost { border-color: var(--line); color: var(--muted); }
+    .stepper .btn { padding: 0; font-size: 22px; }
+    .form-card input[type="text"] { min-height: 48px; font-size: 20px; }
+    .input-row .unit { font-size: 15px; }
+
+    .result.egg { text-align: left; padding: 14px 16px; }
+    .res-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .result.egg .result-main { font-size: 2.4rem; margin: 2px 0; }
+    .badge {
+      display: inline-block; font-size: 13px; font-weight: 700;
+      padding: 2px 10px; border-radius: 999px; background: #fff1c2; color: #7a5200;
+    }
+    .res-rows { list-style: none; margin: 10px 0 0; padding: 0; font-size: 15px; line-height: 1.5; }
+    .res-rows li { display: grid; grid-template-columns: 4.6em 1fr; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); }
+    .res-rows b { color: var(--muted); font-weight: 600; }
+    .res-rows strong { color: var(--accent); font-size: 1.1rem; }
+    .res-rows small { color: var(--muted); }
+    .res-rows .note { display: block; font-size: 14px; color: #7a5200; }
+    .tip { font-size: 14px; margin: 10px 0 0; color: var(--text); }
+    .check-note { font-size: 13px; color: #7a5200; margin: 6px 0 0; }
+    .copy-row { display: flex; gap: 8px; align-items: center; margin-top: 12px; }
+    .copy-row .btn { flex: none; }
+    .copy-msg { font-size: 14px; color: var(--muted); }
+    .basis table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    .basis th, .basis td { border-bottom: 1px solid var(--line); padding: 4px 2px; text-align: left; vertical-align: top; }
+    .basis li { margin-bottom: 4px; }
+    @media (prefers-color-scheme: dark) {
+      .badge { background: #4a3a10; color: #ffd98a; }
+      .check-note, .res-rows .note { color: #ffd98a; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="topbar">
+      <a class="back-link" data-blog hidden>← 블로그 글로 돌아가기</a>
+      <a class="back-link" href="../">다른 계산기</a>
+    </div>
+
+    <h1>달걀 삶기 시간 계산기</h1>
+    <p class="lead">달걀 온도, 크기, 원하는 노른자를 고르면 끓는 물에 몇 분 삶을지 바로 나와요.</p>
+
+    <section class="card form-card">
+      <div class="field">
+        <span class="field-title" id="t-yolk">노른자 상태</span>
+        <div class="choices grid2" id="yolk" role="radiogroup" aria-labelledby="t-yolk"></div>
+      </div>
+      <div class="field">
+        <span class="field-title" id="t-temp">달걀 온도</span>
+        <div class="choices grid2" id="temp" role="radiogroup" aria-labelledby="t-temp"></div>
+      </div>
+      <div class="field">
+        <span class="field-title" id="t-size">크기</span>
+        <div class="choices grid3" id="size" role="radiogroup" aria-labelledby="t-size"></div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label class="field-title" for="weight">무게 직접 (선택)</label>
+          <div class="input-row">
+            <input type="text" id="weight" inputmode="decimal" autocomplete="off" placeholder="예: 62">
+            <span class="unit">g</span>
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-title" for="count">개수 (선택)</label>
+          <div class="stepper">
+            <button type="button" class="btn ghost" data-step="-1" aria-label="1개 줄이기">−</button>
+            <input type="text" id="count" inputmode="numeric" autocomplete="off" placeholder="예: 6">
+            <button type="button" class="btn ghost" data-step="1" aria-label="1개 늘리기">+</button>
+          </div>
+        </div>
+      </div>
+      <p class="hint" id="weight-note">무게를 넣으면 크기 선택보다 먼저 써요. 개수를 넣으면 물 온도가 내려가는 만큼 시간을 더해요.</p>
+      <div class="field" style="margin-top:10px">
+        <span class="field-title" id="t-start">시작 방식</span>
+        <div class="choices grid1" id="start" role="radiogroup" aria-labelledby="t-start"></div>
+        <p class="hint">물이 팔팔 끓은 뒤 달걀을 넣는 방식만 계산해요. 찬물부터 삶으면 불 세기·냄비에 따라 시간이 크게 달라져요.</p>
+      </div>
+    </section>
+
+    <section class="result egg" aria-live="polite">
+      <div class="res-head">
+        <span class="result-label" id="r-label">삶는 시간</span>
+        <span class="badge" id="r-badge" hidden>확인 필요 값 있음</span>
+      </div>
+      <div class="result-main" id="r-main"></div>
+      <div class="result-raw" id="r-raw"></div>
+      <ul class="res-rows">
+        <li><b>범위</b><span id="r-range"></span></li>
+        <li><b>찬물</b><span id="r-chill"></span></li>
+        <li><b>노른자</b><span id="r-yolk"></span></li>
+        <li><b>어울리는 요리</b><span id="r-dish"></span></li>
+        <li><b>보정</b><span id="r-adj"></span></li>
+      </ul>
+      <p class="tip">⏱ 시간은 달걀을 물에 넣은 순간부터 재 주세요. 넣은 뒤엔 중불로 낮춰 달걀끼리 부딪히지 않게 해요.</p>
+      <div id="r-checks"></div>
+      <div class="copy-row">
+        <button type="button" class="btn" id="copy">이 결과 주소 복사</button>
+        <span class="copy-msg" id="copy-msg" role="status"></span>
+      </div>
+    </section>
+
+    <section class="card basis">
+      <h2>계산 기준</h2>
+      <ul>
+        <li>삶는 시간 = 기준 시간 × 크기 비율 + 온도 보정 + 개수 보정</li>
+        <li>기준 시간: 냉장(약 4℃) 특란을 끓는 물에 넣었을 때, 노른자 상태별 시간이에요 (아래 표) <b>*</b>.</li>
+        <li>크기 비율 = (달걀 무게 ÷ 64g)<sup>2/3</sup>. 64g은 특란(60~68g) 가운데 값이에요. Charles D. H. Williams의 달걀 삶기 식 t = 0.451 · M<sup>2/3</sup> · ln(0.76 · (T<sub>달걀</sub> − T<sub>물</sub>) ÷ (T<sub>노른자</sub> − T<sub>물</sub>))에서 시간이 무게의 2/3제곱에 비례하는 부분만 써요.</li>
+        <li>이 식을 그대로 쓰면 60g 냉장 달걀, 노른자 63℃가 약 4.7분으로 실제보다 짧게 나와요. 그래서 절대 시간으로 쓰지 않고 크기 비율에만 써요.</li>
+        <li>크기별 대표 무게: 왕란 70g · 특란 64g · 대란 56g · 중란 48g · 소란 42g <b>*</b>. 촉촉한 반숙(가운데 6분 45초)이면 70g은 × 1.06(약 +25초), 56g은 × 0.91(약 −34초)예요.</li>
+        <li>온도 보정: 냉장 0초 · 실온(약 20℃) −30초~1분 <b>*</b>. 범위의 짧은 쪽에서 1분, 긴 쪽에서 30초를 빼요. Williams 식으로 계산하면 실온 달걀이 1분 넘게 짧아지지만, 국내 안내 값(−30초~1분)을 따랐어요.</li>
+        <li>개수 보정: 1~4개 0초 · 5~8개 +30초 · 9개 이상 +1분 <b>*</b>. 달걀이 잠길 만큼 물이 있을 때 기준이에요. 넣은 달걀이 많으면 물이 식어서 다시 끓는 데 시간이 걸려요.</li>
+        <li>결과는 30초 단위로 반올림해 크게, 반올림 전 값은 초 단위로 작게 보여드려요. 크게 보이는 시간은 범위의 가운데 값이에요.</li>
+        <li>찬물: 건지자마자 찬물이나 얼음물에 3분 이상 <b>*</b>. 잔열로 노른자가 더 익는 걸 막아요.</li>
+      </ul>
+      <h2 style="margin-top:14px">노른자 상태별 기준 시간 (냉장 특란, 끓는 물)</h2>
+      <table>
+        <thead><tr><th>노른자</th><th>기준 시간</th><th>노른자 온도(참고)</th></tr></thead>
+        <tbody id="yolk-table"></tbody>
+      </table>
+      <h2 style="margin-top:14px">달걀 크기 (중량 규격)</h2>
+      <table>
+        <thead><tr><th>이름</th><th>1개 무게</th><th>계산에 쓰는 무게</th></tr></thead>
+        <tbody id="size-table"></tbody>
+      </table>
+      <p class="hint">* 는 확인 필요 값이에요. 공식 출처를 찾지 못했거나 출처마다 달라요.</p>
+      <h2 style="margin-top:14px">출처</h2>
+      <ul id="all-sources"></ul>
+    </section>
+
+    <footer class="site-footer">
+      <p>계산 결과는 참고용이에요. 불 세기, 냄비, 달걀 상태에 따라 30초~1분쯤 달라질 수 있으니 처음엔 하나 먼저 까 보세요.</p>
+      <span data-blog hidden><a>블로그 글로 돌아가기</a> · </span><a href="../">다른 계산기 보기</a>
+    </footer>
+  </main>
+
+  <script>
+  // ===== 계산 로직 (순수 함수) =====
+
+  var SOURCES = {
+    mafra: { name: '농림축산식품부 「축산물 등급판정 세부기준」 계란 중량규격 (왕란 68g 이상, 특란 60~68g, 대란 52~60g, 중란 44~52g, 소란 44g 미만). 2026년 5월 21일 보도자료로 이름을 2XL·XL·L·M·S로 바꾸고 무게 구간은 그대로예요', short: '농식품부' },
+    williams: { name: 'Charles D. H. Williams, 엑서터 대학교 물리천문학과 「The Science of Boiling an Egg」 (달걀을 균일한 구로 보고 노른자 경계가 약 63℃가 되면 반숙. 상수 0.451·0.76은 원문 식을 옮긴 자료로 확인)', short: 'Williams 식' },
+    mcgee: { name: 'Harold McGee 『On Food and Cooking』: 노른자 단백질은 약 70~77℃에서 굳어요', short: 'McGee' },
+    kenji: { name: 'J. Kenji López-Alt, Serious Eats 「The Food Lab: Perfect Boiled Eggs」: 냉장 달걀을 끓는 물에 6분이면 흐르는 반숙, 흰자 약 68℃(155°F)·노른자 약 70℃(158°F)에서 굳음 (원문 대신 옮겨 실은 자료로 확인)', short: 'Serious Eats' },
+    news: { name: '국내 기사·레시피 안내: 위키트리 「달걀 삶는 시간, 반숙 6~7분·완숙 10~12분」(노른자가 살짝 단단한 중간 8~9분), 만개의레시피 달걀 삶기 글', short: '국내 안내' },
+    blog: { name: '블로그 프로젝트 기준 값 (공식 출처 확인 전)', short: '블로그 기준' }
+  };
+
+  // 노른자 상태별 기준 시간 [최소, 최대] 분. 냉장(약 4℃) 특란, 끓는 물에 넣기.
+  //  - 흐르는 반숙 5~6분: Serious Eats 6분(미국 large ≈ 57g, 옮긴 자료로 확인). 5분 하한은 국내 블로그 값 (확인 필요)
+  //  - 촉촉한 반숙 6분 30초~7분: 위키트리 반숙 6~7분. 국내 공식 안내 못 찾음 (확인 필요)
+  //  - 거의 굳은 반숙 8~9분: 위키트리 8~9분 (확인 필요)
+  //  - 완숙 10~12분: 위키트리 10~12분, 레시피 글은 12~15분까지 (확인 필요)
+  //  달걀 생산업체·농협·계란자조금의 분 단위 안내는 찾지 못했어요.
+  // 노른자 온도(참고, 계산에는 안 써요): 흐르는 반숙 약 63℃(Williams), 굳는 온도 약 70~77℃(McGee), 75~80℃ 완숙 값은 확인 필요
+  var YOLKS = [
+    { key: 'runny', label: '흐르는 반숙', d: [5, 6], tempC: '약 63℃',
+      desc: '노른자가 주르륵 흘러요. 흰자는 막 굳었어요.',
+      dish: '라면, 비빔밥, 덮밥 위에 올리기',
+      src: ['kenji', 'blog'], check: '흐르는 반숙 5~6분은 미국 달걀(약 57g) 기준 6분만 확인했고, 5분 하한은 국내 블로그 값이에요' },
+    { key: 'jammy', label: '촉촉한 반숙', d: [6.5, 7], tempC: '약 65~68℃',
+      desc: '가운데만 꾸덕하게 젖어 있어요. 흐르지는 않아요.',
+      dish: '반숙 장조림(마약달걀), 도시락 반찬, 샐러드',
+      src: ['news', 'blog'], check: '촉촉한 반숙 6분 30초~7분은 국내 기사·블로그 값뿐이라 공식 안내를 찾지 못했어요' },
+    { key: 'firm', label: '거의 굳은 반숙', d: [8, 9], tempC: '약 70℃',
+      desc: '노른자 가장자리는 굳고 가운데만 살짝 부드러워요.',
+      dish: '샌드위치, 김밥, 도시락',
+      src: ['news', 'blog'], check: '거의 굳은 반숙 8~9분은 국내 기사·블로그 값뿐이에요' },
+    { key: 'hard', label: '완숙', d: [10, 12], tempC: '약 75~80℃',
+      desc: '노른자가 끝까지 굳어 포슬포슬해요.',
+      dish: '에그마요, 달걀 샐러드, 들고 다니는 간식',
+      src: ['news', 'mcgee', 'blog'], check: '완숙 10~12분은 국내 기사 값이고, 레시피 글은 12~15분까지 잡기도 해요' }
+  ];
+  var YOLK_TEMP_CHECK = '노른자 온도 65~68℃·75~80℃는 참고 값이에요. 공식 출처로는 63℃(Williams)와 70~77℃(McGee)만 확인했어요';
+
+  // 달걀 온도. adj: [범위 짧은 쪽에 더할 분, 긴 쪽에 더할 분]
+  // 실온 −30초~1분은 블로그 기준 (확인 필요). Williams 식으로 4℃→20℃를 넣으면
+  //   흐르는 반숙(63℃) 약 −27%(5분 30초 → 약 −1분 30초), 완숙(77℃) 약 −16%로 더 크게 나와요.
+  var TEMPS = [
+    { key: 'fridge', label: '냉장', sub: '약 4℃', adj: [0, 0] },
+    { key: 'room', label: '실온', sub: '약 20℃', adj: [-1, -0.5],
+      src: ['blog'], check: '실온 달걀 −30초~1분은 블로그 기준이에요. Williams 식으로는 1분 넘게 짧아져요' }
+  ];
+
+  // 크기 (중량규격, 농식품부). w: 계산에 쓰는 대표 무게 (구간 가운데. 왕란·소란은 한쪽이 열려 있어 블로그 기준)
+  var SIZES = [
+    { key: 'king', label: '왕란', code: '2XL', range: '68g 이상', w: 70 },
+    { key: 'special', label: '특란', code: 'XL', range: '60~68g', w: 64 },
+    { key: 'large', label: '대란', code: 'L', range: '52~60g', w: 56 },
+    { key: 'medium', label: '중란', code: 'M', range: '44~52g', w: 48 },
+    { key: 'small', label: '소란', code: 'S', range: '44g 미만', w: 42 }
+  ];
+  var REF_W = 64; // 기준 시간의 달걀 무게 (특란 가운데)
+  var SIZE_REP_CHECK = { src: ['blog'], check: '왕란 70g·소란 42g 대표 무게는 규격이 한쪽만 정해져 있어 블로그 기준으로 잡았어요' };
+  var RATIO_CHECK = { src: ['williams'], check: '크기 비율(무게의 2/3제곱)은 Williams 식에서 왔지만, 실제 삶기 시험으로는 확인하지 못했어요' };
+  var W_MIN = 30, W_MAX = 100;
+
+  // 개수 보정 (블로그 기준, 확인 필요). 물 양을 모르니 개수로만 나눠요.
+  var COUNT_ADJ = [
+    { max: 4, add: 0 },
+    { max: 8, add: 0.5 },
+    { max: 30, add: 1 }
+  ];
+  var COUNT_CHECK = { src: ['blog'], check: '개수에 따라 30초·1분 더하는 값은 블로그 기준이에요. 냄비 물 양과 불 세기에 따라 달라요' };
+  var COUNT_MAX = 30;
+
+  var STARTS = [{ key: 'boil', label: '끓는 물에 넣기' }];
+
+  var CHILL = { min: 3, src: ['blog'], check: '찬물 3분 이상은 블로그 기준이에요. Serious Eats는 완숙을 얼음물에 15분쯤 식혀요' };
+
+  function keyOf(list, key) {
+    for (var i = 0; i < list.length; i++) if (list[i].key === key) return list[i];
+    return null;
+  }
+  function sizeOfWeight(w) {
+    if (w >= 68) return SIZES[0];
+    if (w >= 60) return SIZES[1];
+    if (w >= 52) return SIZES[2];
+    if (w >= 44) return SIZES[3];
+    return SIZES[4];
+  }
+  // 크기 비율 = (무게 ÷ 64g)^(2/3)
+  function sizeRatio(w) { return Math.pow(w / REF_W, 2 / 3); }
+  function countAdd(n) {
+    if (!n) return 0;
+    for (var i = 0; i < COUNT_ADJ.length; i++) if (n <= COUNT_ADJ[i].max) return COUNT_ADJ[i].add;
+    return COUNT_ADJ[COUNT_ADJ.length - 1].add;
+  }
+  // 30초 단위 반올림 (분)
+  function roundHalf(m) { return Math.round(m * 2 + 1e-9) / 2; }
+  // 분 → "6분 30초" (초 단위 반올림)
+  function fmtTime(m) {
+    var s = Math.round(m * 60);
+    var mm = Math.floor(s / 60), ss = s % 60;
+    if (mm === 0) return ss + '초';
+    return ss ? mm + '분 ' + ss + '초' : mm + '분';
+  }
+  function fmtRangeT(a, b) {
+    var fa = fmtTime(a), fb = fmtTime(b);
+    return fa === fb ? fa : fa + '~' + fb;
+  }
+  function signSec(m) {
+    var s = Math.round(m * 60);
+    if (s === 0) return '0초';
+    return (s > 0 ? '+' : '−') + fmtTime(Math.abs(s) / 60);
+  }
+
+  // URL 값 읽기: 잘못되면 기본값
+  function parsePos(s, min, max) {
+    if (s === null || s === undefined) return null;
+    var t = String(s).replace(/,/g, '').trim();
+    if (!/^\d+(\.\d+)?$/.test(t)) return null;
+    var n = parseFloat(t);
+    return n >= min && n <= max ? n : null;
+  }
+  function parseCount(s) {
+    if (s === null || s === undefined || !/^\s*\d+\s*$/.test(String(s))) return null;
+    var n = parseInt(s, 10);
+    return n >= 1 && n <= COUNT_MAX ? n : null;
+  }
+  function readParams(qs) {
+    var p = new URLSearchParams(qs);
+    return {
+      temp: keyOf(TEMPS, p.get('temp')) ? p.get('temp') : 'fridge',
+      size: keyOf(SIZES, p.get('size')) ? p.get('size') : 'special',
+      yolk: keyOf(YOLKS, p.get('yolk')) ? p.get('yolk') : 'jammy',
+      weight: parsePos(p.get('weight'), W_MIN, W_MAX),
+      count: parseCount(p.get('count')),
+      start: 'boil'
+    };
+  }
+  function toQuery(st) {
+    var q = 'temp=' + st.temp + '&size=' + st.size + '&yolk=' + st.yolk;
+    if (st.weight) q += '&weight=' + st.weight;
+    if (st.count) q += '&count=' + st.count;
+    return '?' + q;
+  }
+
+  function compute(st) {
+    var y = keyOf(YOLKS, st.yolk) || YOLKS[1];
+    var tp = keyOf(TEMPS, st.temp) || TEMPS[0];
+    var sz = keyOf(SIZES, st.size) || SIZES[1];
+    var out = { yolk: y, temp: tp, checks: [], usedSrc: {} };
+    function use(entry) {
+      if (!entry) return;
+      (entry.src || []).forEach(function (k) { out.usedSrc[k] = 1; });
+      if (entry.check && out.checks.indexOf(entry.check) < 0) out.checks.push(entry.check);
+    }
+    use(y);
+
+    var w = st.weight || sz.w;
+    out.w = w;
+    out.size = st.weight ? sizeOfWeight(st.weight) : sz;
+    out.byWeight = !!st.weight;
+    var f = sizeRatio(w);
+    out.ratio = f;
+    if (w !== REF_W) {
+      use(RATIO_CHECK);
+      if (!st.weight && (sz.key === 'king' || sz.key === 'small')) use(SIZE_REP_CHECK);
+    }
+    if (tp.check) use(tp);
+    var c = countAdd(st.count);
+    out.countAdd = c;
+    if (c) use(COUNT_CHECK);
+    use(CHILL);
+
+    var lo = y.d[0] * f + tp.adj[0] + c;
+    var hi = y.d[1] * f + tp.adj[1] + c;
+    var mid = (lo + hi) / 2;
+    out.raw = { lo: lo, hi: hi, mid: mid };
+    out.main = roundHalf(mid);
+    out.range = [roundHalf(lo), roundHalf(hi)];
+    out.sizeDelta = (f - 1) * (y.d[0] + y.d[1]) / 2; // 가운데 값 기준 크기 보정(분)
+    return out;
+  }
+  // ===== 계산 로직 끝 =====
+
+  // ===== 화면 =====
+  (function () {
+    var $ = function (id) { return document.getElementById(id); };
+    var st = readParams(location.search);
+
+    function chips(container, name, list, current) {
+      container.innerHTML = list.map(function (o) {
+        return '<label><input type="radio" name="' + name + '" value="' + o.key + '"' +
+          (o.key === current ? ' checked' : '') + '><span>' + o.label +
+          (o.sub ? '<small>' + o.sub + '</small>' : '') + '</span></label>';
+      }).join('');
+    }
+    chips($('yolk'), 'yolk', YOLKS.map(function (y) {
+      return { key: y.key, label: y.label, sub: fmtRangeT(y.d[0], y.d[1]) };
+    }), st.yolk);
+    chips($('temp'), 'temp', TEMPS, st.temp);
+    chips($('size'), 'size', SIZES.map(function (s) {
+      return { key: s.key, label: s.label + ' ' + s.code, sub: s.range };
+    }), st.size);
+    chips($('start'), 'start', STARTS, st.start);
+    if (st.weight) $('weight').value = st.weight;
+    if (st.count) $('count').value = st.count;
+
+    function srcShort(keys) {
+      var seen = {};
+      return (keys || []).map(function (k) { return SOURCES[k].short; })
+        .filter(function (n) { if (seen[n]) return false; seen[n] = 1; return true; }).join('·');
+    }
+    function tag(entry) {
+      if (!entry) return '';
+      var s = srcShort(entry.src);
+      return (entry.check ? '*' : '') + (s ? ' <small>· ' + s + '</small>' : '');
+    }
+
+    function render() {
+      var r = compute(st);
+
+      $('size').classList.toggle('off', r.byWeight);
+      var wv = $('weight').value.trim();
+      if (wv && !st.weight) {
+        $('weight-note').textContent = W_MIN + '~' + W_MAX + 'g 사이로 넣어 주세요. 지금은 크기 선택으로 계산해요.';
+      } else if (st.weight) {
+        $('weight-note').textContent = st.weight + 'g은 ' + r.size.label + '(' + r.size.range + ')이에요. 크기 선택 대신 이 무게로 계산해요.';
+      } else {
+        $('weight-note').textContent = '무게를 넣으면 크기 선택보다 먼저 써요. 개수를 넣으면 물 온도가 내려가는 만큼 시간을 더해요.';
+      }
+
+      $('r-label').textContent = '삶는 시간 · ' + r.temp.label + ' ' +
+        (r.byWeight ? r.w + 'g' : r.size.label) + ' · ' + r.yolk.label;
+      $('r-main').innerHTML = '약 ' + fmtTime(r.main) + '<small style="font-size:1rem">*</small>';
+      var rawMid = fmtTime(r.raw.mid);
+      $('r-raw').textContent = rawMid === fmtTime(r.main) ? '30초 단위 시간이에요' : '반올림 전 ' + rawMid;
+
+      var rr = fmtRangeT(r.raw.lo, r.raw.hi);
+      var rg = fmtRangeT(r.range[0], r.range[1]);
+      $('r-range').innerHTML = '<strong>' + rg + '</strong>' + (rr === rg ? '' : '<br><small>반올림 전 ' + rr + '</small>');
+      $('r-chill').innerHTML = '<strong>' + CHILL.min + '분 이상</strong>' + tag(CHILL) +
+        '<span class="note">건지자마자 찬물이나 얼음물에 담가 주세요. 둥근 쪽부터 깨서 물속에서 까면 쉬워요.</span>';
+      $('r-yolk').innerHTML = '<strong>' + r.yolk.label + '</strong>' + tag(r.yolk) + '<br>' + r.yolk.desc;
+      $('r-dish').textContent = r.yolk.dish;
+
+      var adj = [];
+      adj.push('기준 ' + fmtRangeT(r.yolk.d[0], r.yolk.d[1]) + ' <small>(냉장 특란)</small>');
+      if (r.w !== REF_W) {
+        adj.push('크기 ' + r.w + 'g: × ' + (Math.round(r.ratio * 100) / 100) + ' <small>(약 ' + signSec(r.sizeDelta) + ')</small>' + tag(RATIO_CHECK));
+      } else {
+        adj.push('크기 64g: 보정 없음');
+      }
+      adj.push(r.temp.check ? '실온: −1분~−30초' + tag(r.temp) : '냉장: 보정 없음');
+      if (st.count) adj.push(st.count + '개: ' + (r.countAdd ? signSec(r.countAdd) + tag(COUNT_CHECK) : '보정 없음'));
+      $('r-adj').innerHTML = adj.join('<br>');
+
+      $('r-badge').hidden = r.checks.length === 0;
+      $('r-checks').innerHTML = r.checks.map(function (c) {
+        return '<p class="check-note">* 확인 필요: ' + c + '</p>';
+      }).join('');
+
+      try { history.replaceState(null, '', location.pathname + toQuery(st)); } catch (e) {}
+      $('copy-msg').textContent = '';
+    }
+
+    function renderBasis() {
+      $('yolk-table').innerHTML = YOLKS.map(function (y) {
+        return '<tr><td>' + y.label + '</td><td>' + fmtRangeT(y.d[0], y.d[1]) + '*</td><td>' + y.tempC +
+          (y.key === 'runny' ? '' : '*') + '</td></tr>';
+      }).join('');
+      $('size-table').innerHTML = SIZES.map(function (s) {
+        return '<tr><td>' + s.label + ' (' + s.code + ')</td><td>' + s.range + '</td><td>' + s.w + 'g' +
+          (s.key === 'king' || s.key === 'small' ? '*' : '') + '</td></tr>';
+      }).join('');
+      $('all-sources').innerHTML = Object.keys(SOURCES).map(function (k) {
+        return '<li>' + SOURCES[k].name + '</li>';
+      }).join('') + '<li class="check-note">* ' + YOLK_TEMP_CHECK + '</li>';
+    }
+
+    document.querySelector('main').addEventListener('change', function (ev) {
+      var t = ev.target;
+      if (t.name === 'yolk') st.yolk = t.value;
+      if (t.name === 'temp') st.temp = t.value;
+      if (t.name === 'size') {
+        st.size = t.value;
+        st.weight = null;
+        $('weight').value = '';
+      }
+      render();
+    });
+    $('weight').addEventListener('input', function () {
+      st.weight = parsePos($('weight').value, W_MIN, W_MAX);
+      render();
+    });
+    $('count').addEventListener('input', function () {
+      st.count = parseCount($('count').value);
+      render();
+    });
+    $('count').addEventListener('blur', function () {
+      $('count').value = st.count || '';
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-step]'), function (b) {
+      b.addEventListener('click', function () {
+        var d = Number(b.getAttribute('data-step'));
+        var n = (st.count || 0) + d;
+        st.count = n < 1 ? null : Math.min(COUNT_MAX, n);
+        $('count').value = st.count || '';
+        render();
+      });
+    });
+
+    $('copy').addEventListener('click', function () {
+      var url = location.href;
+      function done() { $('copy-msg').textContent = '복사했어요'; }
+      function fallback() {
+        var ta = document.createElement('textarea');
+        ta.value = url; ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) { $('copy-msg').textContent = '주소창에서 복사해 주세요'; }
+        document.body.removeChild(ta);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(done, fallback);
+      } else { fallback(); }
+    });
+
+    renderBasis();
+    render();
+  })();
+  </script>
+</body>
+</html>
