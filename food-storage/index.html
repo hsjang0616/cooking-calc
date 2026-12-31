@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>식재료 보관 기한 계산기 | 귤·딸기·사과·배·굴·유자청·익힌 닭가슴살·데친 브로콜리 | 요리 계산기</title>
-  <meta name="description" content="귤, 딸기, 사과, 배, 굴, 유자청, 삶은 닭가슴살, 데친 브로콜리를 실온·냉장·김치냉장고·냉동 중 어디에 두는지 고르면 언제까지 먹으면 좋은지 날짜로 바로 알려드려요. 기준 출처도 함께 보여드려요.">
+  <title>식재료 보관 기한 계산기 | 귤·딸기·사과·배·굴·오징어·유자청·익힌 닭가슴살·데친 브로콜리 | 요리 계산기</title>
+  <meta name="description" content="귤, 딸기, 사과, 배, 굴, 오징어, 유자청, 삶은 닭가슴살, 데친 브로콜리를 실온·냉장·김치냉장고·냉동 중 어디에 두는지 고르면 언제까지 먹으면 좋은지 날짜로 바로 알려드려요. 기준 출처도 함께 보여드려요.">
   <link rel="stylesheet" href="../style.css">
   <script src="../blog.js"></script>
   <style>
@@ -113,11 +113,12 @@
       <h2>계산 기준</h2>
       <ul>
         <li>쓴 식: 먹기 좋은 날짜 = 기준일(구입일·만든 날짜·삶은 날짜·데친 날짜) + 품목·보관 방법·상태별 기준 일수 (최소~최대)</li>
-        <li>씻었으면: 통째 범위의 짧은 쪽 일수만 써요. 출처 자료는 대부분 씻지 않은 상태 기준이라 <b>확인 필요</b>로 표시해요.</li>
-        <li>손질했으면(껍질 깎음·자름): 출처 자료에 손질한 과일의 냉장·실온 기간이 없어 날짜를 내지 않아요. 냉동은 통째 범위의 짧은 쪽을 써요. 굴은 ‘깐 굴’ 값을 따로 써요.</li>
+        <li>씻었으면: 통째 범위의 짧은 쪽 일수만 써요(굴·오징어는 손질한 값의 짧은 쪽). 출처 자료는 대부분 씻지 않은 상태 기준이라 <b>확인 필요</b>로 표시해요.</li>
+        <li>손질했으면(껍질 깎음·자름): 출처 자료에 손질한 과일의 냉장·실온 기간이 없어 날짜를 내지 않아요. 냉동은 통째 범위의 짧은 쪽을 써요. 굴은 ‘깐 굴’, 오징어는 ‘내장 뺀 오징어’ 값을 따로 써요.</li>
         <li>일수 환산: 1주 = 7일, 1개월 = 30일. 원자료 표기는 결과 아래 작은 글씨로 보여드려요.</li>
         <li>익힌 닭가슴살: 조리한 음식은 2시간 안에(32℃가 넘으면 1시간 안에) 냉장해야 해서 실온 기간은 내지 않아요(USDA FSIS). 냉장 3~4일, 냉동 2~6개월은 FoodSafety.gov 값이에요. USDA FoodKeeper의 익힌 닭 냉동 값(4개월)도 이 범위 안이에요. 냉동 기간은 맛·식감 기준이에요.</li>
         <li>데친 브로콜리: 익힌 음식이라 2시간 안에(32℃가 넘으면 1시간 안에) 냉장해야 해서 실온 기간은 내지 않아요. 냉장 3~4일은 USDA FSIS 남은 음식 기준이에요. 냉동 10~12개월은 USDA FoodKeeper 브로콜리 항목 값으로, 데쳐서 식힌 뒤 얼린 경우의 맛·식감 기준이에요. 양념한 무침·볶음은 남은 음식으로 보아 냉동 3~4개월(USDA FSIS) 안에 드세요.</li>
+        <li>오징어: 냉장 통째 2~3일·내장 뺀 오징어 3~4일, 냉동 통째 1~2개월·내장 뺀 오징어 3~4개월은 클렘슨대 HGIC 표 값이에요. 냉동 기간은 맛·품질 기준이에요. 냉장 일수는 출처마다 1~4일로 달라서(FoodSafety.gov는 상태 구분 없이 1~3일) <b>확인 필요</b>로 표시해요. 해산물이라 실온 기간은 내지 않아요. 회로 먹을 생오징어는 -20℃ 이하에서 24시간 이상 얼리면 고래회충이 죽는다고 식약처가 안내해요. 가정 냉동실 기준(-18℃)보다 낮은 온도예요.</li>
         <li>김치냉장고: 기간 자료를 찾지 못해 냉장 값을 쓰고 <b>확인 필요</b>로 표시해요. 온도는 농촌진흥청 품목별 적정 저장 온도를 따라요.</li>
         <li>포장에 소비기한·유통기한이 적혀 있으면 그 날짜가 먼저예요. 냄새·곰팡이·물러짐이 보이면 날짜와 상관없이 먹지 마세요.</li>
       </ul>
@@ -157,7 +158,9 @@
     fsis: 'USDA FSIS 「Leftovers and Food Safety」 (미국 농무부 식품안전검사청)',
     fsisTemp: 'USDA FSIS 「Safe Minimum Internal Temperature Chart」 (가금류·남은 음식 165°F = 74℃)',
     mfdsCook: '식품의약품안전처 「대량조리음식 식중독 주의요령」 (여름철 식중독 예방 홍보자료)',
-    nchfp: 'National Center for Home Food Preservation 「Blanching Vegetables」 (미국 조지아대, 가정 저장 기준)'
+    nchfp: 'National Center for Home Food Preservation 「Blanching Vegetables」 (미국 조지아대, 가정 저장 기준)',
+    clemson: 'Clemson University HGIC 「Storing Meats & Seafood」 (미국 클렘슨대 가정·원예 정보센터)',
+    mfdsImp: '식품의약품안전처 수입식품정보마루 고래회충 예방 안내 (cntntsSn=281457)'
   };
 
   // 결과 카드에 붙이는 짧은 출처 이름
@@ -166,7 +169,7 @@
     rdaStraw: '농촌진흥청', rdaYuja: '농촌진흥청', kfc: '식품공전', mfds: '식약처',
     illinois: '일리노이대 Extension', wadoh: '미 워싱턴주 보건부',
     fsis: 'USDA FSIS', fsisTemp: 'USDA FSIS', mfdsCook: '식약처',
-    nchfp: 'NCHFP'
+    nchfp: 'NCHFP', clemson: '클렘슨대 HGIC', mfdsImp: '식약처'
   };
 
   var METHODS = [
@@ -308,6 +311,46 @@
       warn: { t: '다른 식품과 닿지 않게 덮개 있는 용기에 따로 담아요.', src: 'kfc' }
     },
 
+    squid: {
+      name: '오징어', emoji: '🦑', dateLabel: '구입일',
+      stateHint: '통째 = 내장 있는 통오징어, 손질함 = 내장·껍질 뺀 오징어',
+      washedFrom: 'cut', // 씻은 오징어는 손질한 오징어 값의 짧은 쪽
+      whole: {
+        // 클렘슨대 HGIC: 냉장 32~38°F, 냉동 0°F 이하로 보관 → 해산물 실온 보관 기간 없음
+        room: { no: '해산물은 냉장이나 냉동으로 보관해야 해요', raw: '냉장 32~38°F 또는 냉동 0°F 이하 보관', src: 'clemson' },
+        // 클렘슨대 HGIC Storing Meats & Seafood 표: "Squid, whole — 2-3 days / 1-2 months"
+        //   다른 값: FoodSafety.gov Cold Food Storage Chart "Squid 1-3 days / 6-18 months"(상태 구분 없음)
+        //            옛 FDA 냉장·냉동 표(2018) "Fresh shrimp, scallops, crawfish, squid 1-2 days / 3-6 months"
+        //            클렘슨대 HGIC 다른 안내 "fresh squid 1-2 days"
+        //   → 출처별 냉장 1~4일. 블로그 글과 맞춘 클렘슨대 표 값을 쓰고 확인 필요로 표시
+        fridge: { d: [2, 3], raw: '2~3일 (Squid, whole, 냉장)', src: 'clemson', check: '미국 FoodSafety.gov는 오징어 냉장을 1~3일로 적어 클렘슨대 값(2~3일)과 엇갈려요' },
+        kimchi: { d: [2, 3], raw: '냉장 값 2~3일', src: 'clemson', check: KIMCHI_CHECK + '. 냉장 값도 출처마다 1~3일로 달라요' },
+        // 냉동 1~2개월은 품질 기준(FoodSafety.gov는 6~18개월로 더 길게 적음 → 짧은 쪽인 클렘슨대 값 사용)
+        freezer: { d: [30, 60], raw: '1~2개월 (Squid, whole, 냉동·품질 기준)', src: 'clemson' }
+      },
+      cut: {
+        room: { no: '해산물은 냉장이나 냉동으로 보관해야 해요', raw: '냉장 32~38°F 또는 냉동 0°F 이하 보관', src: 'clemson' },
+        // 클렘슨대 HGIC 같은 표: "Squid, cleaned — 3-4 days / 3-4 months"
+        //   FoodSafety.gov 1~3일(상태 구분 없음)보다 길어서 확인 필요로 표시
+        fridge: { d: [3, 4], raw: '3~4일 (Squid, cleaned, 냉장)', src: 'clemson', check: '미국 FoodSafety.gov는 상태 구분 없이 오징어 냉장을 1~3일로 적어요' },
+        kimchi: { d: [3, 4], raw: '냉장 값 3~4일', src: 'clemson', check: KIMCHI_CHECK + '. 냉장 값도 출처마다 1~4일로 달라요' },
+        freezer: { d: [90, 120], raw: '3~4개월 (Squid, cleaned, 냉동·품질 기준)', src: 'clemson' }
+      },
+      temp: {
+        // 클렘슨대 HGIC: Keep the refrigerator temperature between 32°F to 38°F (0~3℃)
+        fridge: { t: '0~3℃(32~38°F), 안쪽 칸', src: 'clemson' }
+      },
+      tips: [
+        // 식약처: 바닷물고기는 사 온 뒤 신선도가 떨어지기 전에 내장을 빨리 제거
+        { t: '사 오면 바로 내장부터 빼서 보관해요.', src: 'mfdsImp' },
+        // 클렘슨대 HGIC: Store shrimp, squid and shucked shellfish in a leak-proof bag, plastic container or covered jar
+        { t: '국물이 새지 않는 봉지나 뚜껑 있는 용기에 담아 냉장해요.', src: 'clemson' },
+        { t: '물기를 닦고 한 번 쓸 양씩 나눠 얼려요.', check: '‘물기 닦고 한 번 쓸 양씩 나눠 냉동’은 공식 출처 문장을 찾지 못했어요' }
+      ],
+      // 식약처: 고래회충은 -20℃ 이하 24시간 냉동 또는 60℃ 이상 1분 안에 사멸
+      warn: { t: '회로 먹을 생오징어는 -20℃ 이하에서 24시간 이상 얼린 것이어야 해요(고래회충). 집 냉동실(-18℃)보다 낮은 온도예요.', src: 'mfdsImp' }
+    },
+
     yuja: {
       name: '유자청', emoji: '🍯', dateLabel: '만든 날짜',
       single: true,
@@ -387,7 +430,7 @@
     }
   };
 
-  var ITEM_ORDER = ['gyul', 'strawberry', 'apple', 'pear', 'oyster', 'yuja', 'chickenCooked', 'broccoliBlanched'];
+  var ITEM_ORDER = ['gyul', 'strawberry', 'apple', 'pear', 'oyster', 'squid', 'yuja', 'chickenCooked', 'broccoliBlanched'];
   var WEEK = ['일', '월', '화', '수', '목', '금', '토'];
 
   // "2026-12-03" → 로컬 자정 Date (new Date("2026-12-03")는 UTC로 읽혀서 쓰지 않아요)
